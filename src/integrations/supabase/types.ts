@@ -50,6 +50,108 @@ export type Database = {
         }
         Relationships: []
       }
+      companies: {
+        Row: {
+          created_at: string
+          id: string
+          logo_path: string | null
+          name: string
+          owner_id: string
+          stock_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logo_path?: string | null
+          name: string
+          owner_id: string
+          stock_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logo_path?: string | null
+          name?: string
+          owner_id?: string
+          stock_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "companies_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: true
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_inventory: {
+        Row: {
+          company_id: string
+          product: string
+          qty: number
+        }
+        Insert: {
+          company_id: string
+          product: string
+          qty?: number
+        }
+        Update: {
+          company_id?: string
+          product?: string
+          qty?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_inventory_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_sales: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          offered: number
+          price: number
+          product: string
+          revenue: number
+          sold: number
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          offered: number
+          price: number
+          product: string
+          revenue: number
+          sold: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          offered?: number
+          price?: number
+          product?: string
+          revenue?: number
+          sold?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_sales_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holdings: {
         Row: {
           avg_cost: number
@@ -247,6 +349,21 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          role: string
+          user_id: string
+        }
+        Insert: {
+          role: string
+          user_id: string
+        }
+        Update: {
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -284,7 +401,15 @@ export type Database = {
           v: number
         }[]
       }
+      found_company: {
+        Args: { p_logo_path?: string; p_name: string }
+        Returns: string
+      }
       is_admin: { Args: { _uid: string }; Returns: boolean }
+      list_company: {
+        Args: { p_price: number; p_shares: number }
+        Returns: string
+      }
       order_book: {
         Args: { p_stock: string }
         Returns: {
@@ -301,6 +426,16 @@ export type Database = {
           p_stock: string
           p_type: string
         }
+        Returns: Json
+      }
+      produce_product: {
+        Args: { p_product: string; p_qty: number }
+        Returns: undefined
+      }
+      product_cost: { Args: { p_product: string }; Returns: number }
+      purchase_probability: { Args: { p_markup: number }; Returns: number }
+      sell_product: {
+        Args: { p_price: number; p_product: string; p_qty: number }
         Returns: Json
       }
       set_prefs: {
