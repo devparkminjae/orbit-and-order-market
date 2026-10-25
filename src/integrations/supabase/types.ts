@@ -14,13 +14,300 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      accounts: {
+        Row: {
+          cash: number
+          country: string | null
+          created_at: string
+          currency: string
+          id: string
+          is_admin: boolean
+          is_bot: boolean
+          language: string | null
+          username: string
+        }
+        Insert: {
+          cash?: number
+          country?: string | null
+          created_at?: string
+          currency?: string
+          id: string
+          is_admin?: boolean
+          is_bot?: boolean
+          language?: string | null
+          username: string
+        }
+        Update: {
+          cash?: number
+          country?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          is_admin?: boolean
+          is_bot?: boolean
+          language?: string | null
+          username?: string
+        }
+        Relationships: []
+      }
+      holdings: {
+        Row: {
+          avg_cost: number
+          qty: number
+          stock_id: string
+          user_id: string
+        }
+        Insert: {
+          avg_cost?: number
+          qty?: number
+          stock_id: string
+          user_id: string
+        }
+        Update: {
+          avg_cost?: number
+          qty?: number
+          stock_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "holdings_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      news: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          stock_id: string | null
+          title: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          stock_id?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          stock_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "news_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          id: string
+          price: number
+          qty: number
+          remaining: number
+          side: string
+          status: string
+          stock_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          price: number
+          qty: number
+          remaining: number
+          side: string
+          status?: string
+          stock_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          price?: number
+          qty?: number
+          remaining?: number
+          side?: string
+          status?: string
+          stock_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sim_meta: {
+        Row: {
+          k: string
+          ts: string
+        }
+        Insert: {
+          k: string
+          ts?: string
+        }
+        Update: {
+          k?: string
+          ts?: string
+        }
+        Relationships: []
+      }
+      stocks: {
+        Row: {
+          created_at: string
+          delisted: boolean
+          id: string
+          last_price: number
+          logo_url: string | null
+          market: string
+          name: string
+          owner_id: string | null
+          symbol: string
+          total_shares: number
+        }
+        Insert: {
+          created_at?: string
+          delisted?: boolean
+          id?: string
+          last_price: number
+          logo_url?: string | null
+          market?: string
+          name: string
+          owner_id?: string | null
+          symbol: string
+          total_shares: number
+        }
+        Update: {
+          created_at?: string
+          delisted?: boolean
+          id?: string
+          last_price?: number
+          logo_url?: string | null
+          market?: string
+          name?: string
+          owner_id?: string | null
+          symbol?: string
+          total_shares?: number
+        }
+        Relationships: []
+      }
+      trades: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: number
+          price: number
+          qty: number
+          seller_id: string
+          stock_id: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: number
+          price: number
+          qty: number
+          seller_id: string
+          stock_id: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: number
+          price?: number
+          qty?: number
+          seller_id?: string
+          stock_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      _cancel_order: {
+        Args: { p_order: string; p_user: string }
+        Returns: undefined
+      }
+      _place_order: {
+        Args: {
+          p_price: number
+          p_qty: number
+          p_side: string
+          p_stock: string
+          p_type: string
+          p_user: string
+        }
+        Returns: Json
+      }
+      admin_set_delisted: {
+        Args: { p_delisted: boolean; p_stock: string }
+        Returns: undefined
+      }
+      bot_tick: { Args: never; Returns: undefined }
+      cancel_order: { Args: { p_order: string }; Returns: undefined }
+      candles: {
+        Args: { p_bucket: number; p_count: number; p_stock: string }
+        Returns: {
+          bucket: number
+          c: number
+          h: number
+          l: number
+          o: number
+          v: number
+        }[]
+      }
+      is_admin: { Args: { _uid: string }; Returns: boolean }
+      order_book: {
+        Args: { p_stock: string }
+        Returns: {
+          price: number
+          qty: number
+          side: string
+        }[]
+      }
+      place_order: {
+        Args: {
+          p_price: number
+          p_qty: number
+          p_side: string
+          p_stock: string
+          p_type: string
+        }
+        Returns: Json
+      }
+      set_prefs: {
+        Args: { p_currency: string; p_language: string }
+        Returns: undefined
+      }
+      stock_info: { Args: { p_stock: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
