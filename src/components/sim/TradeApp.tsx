@@ -92,7 +92,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     queryKey: ["info", sid],
     enabled: !!sid && tab === "info",
     refetchInterval: 6000,
-    queryFn: async () => (await supabase.rpc("stock_info", { p_stock: sid! })).data as Record<string, number | string | null> | null,
+    queryFn: async () => (await supabase.rpc("stock_info", { p_stock: sid! })).data as { volume_24h: number; ceo: string | null; ceo_net_worth: number; total_shares: number } | null,
   });
 
   useEffect(() => {

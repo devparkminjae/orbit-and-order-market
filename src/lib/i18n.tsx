@@ -40,8 +40,8 @@ const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
 ) as Record<Lang, Dict>;
 
-export function translate(lang: Lang, key: TKey) {
-  return DICTS[lang]?.[key] ?? DICTS.en[key];
+export function translate(lang: Lang, key: TKey): string {
+  return DICTS[lang]?.[key] ?? DICTS.en[key] ?? key;
 }
 
 export const LangContext = createContext<Lang>("ko");

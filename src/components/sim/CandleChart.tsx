@@ -10,7 +10,7 @@ export function CandleChart({ candles, format }: { candles: Candle[]; format: (n
   const y = (p: number) => PAD_T + ((top - p) / (top - bot)) * (H - PAD_T - PAD_B);
   const cw = (W - PAD_R) / candles.length;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => bot + (top - bot) * f);
-  const last = candles[candles.length - 1].c;
+  const last = candles[candles.length - 1]!.c;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-[340px] w-full" preserveAspectRatio="none">
@@ -50,7 +50,7 @@ export function buildCandles(
   const now = Math.floor(Date.now() / 1000 / bucket) * bucket;
   const map = new Map(rows.map((r) => [Number(r.bucket), r]));
   const out: Candle[] = [];
-  let prev = rows.length ? Number(rows[0].o) : fallback;
+  let prev = rows.length ? Number(rows[0]!.o) : fallback;
   for (let i = count - 1; i >= 0; i--) {
     const t = now - i * bucket;
     const r = map.get(t);
