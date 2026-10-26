@@ -16,7 +16,10 @@ export function purchaseProbability(markup: number) {
   if (!Number.isFinite(markup) || markup < 1 || markup >= 2) return 0;
   const bands = [[1, 1], [1.1, .95], [1.2, .9], [1.3, .8], [1.4, .6], [1.5, .3], [2, 0]];
   for (let i = 1; i < bands.length; i++) {
-    const [x1, y1] = bands[i - 1]; const [x2, y2] = bands[i];
+    const previous = bands[i - 1]; const current = bands[i];
+    if (!previous || !current) continue;
+    const x1 = previous[0] ?? 0, y1 = previous[1] ?? 0;
+    const x2 = current[0] ?? 0, y2 = current[1] ?? 0;
     if (markup <= x2) return y1 + (y2 - y1) * (markup - x1) / (x2 - x1);
   }
   return 0;
