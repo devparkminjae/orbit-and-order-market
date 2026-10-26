@@ -9,9 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { LANGS, useT, type Lang } from "@/lib/i18n";
 import { CURRENCIES, fmtMoney, fmtNum, type Currency } from "@/lib/money";
 import { CandleChart, buildCandles } from "./CandleChart";
+import { CompanyPanel } from "./CompanyPanel";
+import { companyLogoUrl } from "@/lib/company-media";
 
 export type Account = {
-  id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string;
+  id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
 };
 type Stock = { id: string; symbol: string; name: string; logo_url: string | null; market: string; last_price: number; total_shares: number; delisted: boolean };
 
@@ -43,7 +45,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     queryFn: async () => {
       const { data, error } = await supabase.from("stocks").select("*").order("created_at");
       if (error) throw error;
-      return (data ?? []).map((s) => ({ ...s, last_price: Number(s.last_price) })) as Stock[];
+      return await Promise.all((data ?? []).map(async (s) => ({ ...s, logo_url: await companyLogoUrl(s.logo_url), last_price: Number(s.last_price) }))) as Stock[];
     },
   });
   const listed = (stocks.data ?? []).filter((s) => !s.delisted || account.is_admin);
@@ -138,6 +140,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
           className="h-8 w-44"
         />
         <div className="ml-auto flex items-center gap-2">
+          <CompanyPanel account={account} onDone={refreshAll} onListed={(id) => { setStockId(id); setTab("chart"); refreshAll(); }} />
           <span className="num text-sm text-muted-foreground">{t("cash")} <b className="text-foreground">{money(account.cash)}</b></span>
           <span className="text-sm font-semibold">{account.username}</span>
           <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>{t("logout")}</Button>
@@ -276,11 +279,11 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
           <div className="max-h-96 space-y-4 overflow-y-auto">
             {Object.entries(grouped).map(([m, list]) => (
               <div key={m}>
-                <div className="mb-1 text-xs font-semibold tracking-wider text-primary">{MARKET_LABEL[m] ?? m}</div>
+                <div className="mb-1 text-xs font-semibold tracking-wider text-primary">{MARKET_LABEL[m] ?? `${m} Major`}</div>
                 {list.map((s) => (
                   <button key={s.id} onClick={() => { setStockId(s.id); setMarketOpen(false); setSearch(""); }}
                     className="flex w-full items-center justify-between rounded px-2 py-2 text-left hover:bg-accent">
-                    <span className="font-semibold">{s.name} <span className="num text-xs text-muted-foreground">{s.symbol}</span></span>
+                    <span className="flex min-w-0 items-center gap-2 font-semibold">{s.logo_url && <img src={s.logo_url} alt="" className="size-7 rounded object-cover" />}<span className="break-all">{s.name} <span className="num text-xs text-muted-foreground">{s.symbol.slice(0, 9)}</span></span></span>
                     <span className="num">{money(s.last_price)}</span>
                   </button>
                 ))}

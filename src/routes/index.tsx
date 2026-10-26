@@ -34,7 +34,10 @@ function Index() {
   const refreshAccount = useCallback(async () => {
     if (!uid) return;
     const { data } = await supabase.from("accounts").select("*").eq("id", uid).maybeSingle();
-    if (data) setAccount({ ...data, cash: Number(data.cash) } as Account);
+    if (data) {
+      const { data: admin } = await supabase.rpc("is_admin", { _uid: uid });
+      setAccount({ ...data, cash: Number(data.cash), is_admin: admin === true } as Account);
+    }
   }, [uid]);
 
   useEffect(() => {

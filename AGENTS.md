@@ -14,3 +14,7 @@
 - Player login maps the name to a synthetic hex email and pads the password (src/lib/money.ts) because auth requires email + 6-char passwords.
 - AI traders run inside the throttled `bot_tick` RPC, nudged by connected clients every 5s, since workers are stateless.
 - UI strings live in src/lib/i18n.tsx as per-language rows aligned to one key list.
+- Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
+- Authorization uses protected public.user_roles; signup metadata never grants roles, to prevent name-based privilege escalation.
+- Company logos use private owner-upload storage and signed trader-readable URLs, since public buckets are blocked by workspace policy.
+- Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.
