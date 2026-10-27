@@ -12,6 +12,7 @@ import { CandleChart, buildCandles } from "./CandleChart";
 import { CompanyPanel } from "./CompanyPanel";
 import { companyLogoUrl } from "@/lib/company-media";
 import { AiControls } from "./AiControls";
+import { AdminIssueStock } from "./AdminIssueStock";
 
 export type Account = {
   id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
@@ -430,6 +431,7 @@ function AdminPanel({ stock, onDone }: { stock: Stock; onDone: () => void }) {
   return (
     <div className="space-y-6">
       <AiControls onDone={onDone} />
+      <AdminIssueStock onDone={onDone} />
       <div className="space-y-2">
         <h3 className="font-semibold">{t("news")} · {stock.symbol}</h3>
         <Input placeholder={t("newsTitle")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
