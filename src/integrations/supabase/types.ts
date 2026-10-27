@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       accounts: {
         Row: {
+          bot_active: boolean
           cash: number
           country: string | null
           created_at: string
@@ -27,6 +28,7 @@ export type Database = {
           username: string
         }
         Insert: {
+          bot_active?: boolean
           cash?: number
           country?: string | null
           created_at?: string
@@ -38,6 +40,7 @@ export type Database = {
           username: string
         }
         Update: {
+          bot_active?: boolean
           cash?: number
           country?: string | null
           created_at?: string
@@ -384,10 +387,14 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_ai_status: { Args: never; Returns: Json }
+      admin_reset_ai_cash: { Args: { p_cash: number }; Returns: Json }
+      admin_set_ai_count: { Args: { p_count: number }; Returns: undefined }
       admin_set_delisted: {
         Args: { p_delisted: boolean; p_stock: string }
         Returns: undefined
       }
+      ai_status: { Args: never; Returns: Json }
       bot_tick: { Args: never; Returns: undefined }
       cancel_order: { Args: { p_order: string }; Returns: undefined }
       candles: {
