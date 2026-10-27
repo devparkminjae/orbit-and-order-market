@@ -23,7 +23,6 @@ const K = [
   "newsTitle", "newsBody", "publish", "delist", "relist", "delete", "searchPh", "badLogin",
   "orderDone", "loading", "listed", "delisted", "noTrades",
   "foundCompany", "companyName", "logo", "production", "inventory", "clothing", "electronics", "vehicles", "space", "tshirt", "hoodie", "zipup", "computer", "phone", "laptop", "car", "smalltruck", "bigtruck", "unitCost", "salePrice", "demand", "produce", "sellGoods", "listStock", "issuePrice", "issueShares", "companyAccess", "salesHistory", "soldQty", "revenue", "companyDone", "saleDone", "productionDone", "listingDone", "invalidCompany", "insufficientCash", "insufficientInventory", "actionFailed", "logoLimit", "unlisted", "countryMarket", "globalFallback", "listingMinimum", "spaceLater",
-  "aiManage", "aiCount", "aiApply", "aiReset", "aiRestore", "aiPreserve", "aiConfirm", "aiDone",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -49,17 +48,6 @@ const companyRows: Record<Lang, string[]> = {
   el: ["Ίδρυση εταιρείας","Όνομα εταιρείας","Λογότυπο","Παραγωγή","Απόθεμα","Ρούχα","Ηλεκτρονικά","Οχήματα","Διάστημα","Μπλουζάκι","Φούτερ","Ζακέτα","Υπολογιστής","Τηλέφωνο","Φορητός","Αυτοκίνητο","Μικρό φορτηγό","Μεγάλο φορτηγό","Κόστος μονάδας","Τιμή πώλησης","Αναλογία ζήτησης","Παραγωγή","Πώληση αγαθών","Έκδοση μετοχών","Τιμή μετοχής","Αριθμός μετοχών","Ίδρυση μόνο με Pro+. Πριν τις πληρωμές, πρόσβαση μόνο στον διαχειριστή.","Ιστορικό πωλήσεων","Ποσότητα","Έσοδα","Εταιρεία ιδρύθηκε","Πώληση ολοκληρώθηκε","Παραγωγή ολοκληρώθηκε","Εισαγωγή ολοκληρώθηκε","Όνομα: 2–40 χαρακτήρες.","Ανεπαρκή μετρητά.","Ανεπαρκές απόθεμα.","Αποτυχία. Ελέγξτε τα στοιχεία.","PNG, JPG ή WebP έως 2MB.","Μη εισηγμένη","Αγορά εισαγωγής","Άγνωστη χώρα: Global Major.","Ελάχιστο $0.10 · 100.000 μετοχές","Διαστημική βιομηχανία στο στάδιο 3."],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...companyRows[lang]);
-const aiRows: Record<Lang, string[]> = {
-  ko: ["AI 트레이더 관리","활동 AI 수","적용","AI 현금 초기화","복구","모든 AI에 적용 · 보유 주식과 매도 예약은 보존 · 매수 예약은 취소","각 AI의 현금을 이 금액으로 변경할까요?","AI 설정 변경 완료"],
-  en: ["AI trader management","Active AI count","Apply","Reset AI cash","Restore","All AI · shares and sell orders preserved · buy orders cancelled","Set each AI's cash to this amount?","AI settings updated"],
-  ja: ["AIトレーダー管理","稼働AI数","適用","AI現金初期化","復元","全AI対象・株式と売り注文を維持・買い注文を取消","各AIの現金をこの額に変更しますか？","AI設定更新完了"],
-  zh: ["AI交易员管理","活跃AI数量","应用","重置AI现金","恢复","所有AI · 保留股票和卖单 · 取消买单","将每个AI的现金设为此金额？","AI设置已更新"],
-  fr: ["Gestion des traders IA","IA actives","Appliquer","Réinitialiser les liquidités IA","Restaurer","Toutes les IA · actions et ventes conservées · achats annulés","Définir les liquidités de chaque IA à ce montant ?","Paramètres IA modifiés"],
-  ru: ["Управление ИИ","Активные ИИ","Применить","Сброс денег ИИ","Восстановить","Все ИИ · акции и продажи сохранены · покупки отменены","Установить деньги каждого ИИ на эту сумму?","Настройки ИИ изменены"],
-  nl: ["AI-handelaars beheren","Actieve AI","Toepassen","AI-geld resetten","Herstellen","Alle AI · aandelen en verkooporders behouden · kooporders geannuleerd","Geld van elke AI op dit bedrag zetten?","AI-instellingen bijgewerkt"],
-  el: ["Διαχείριση AI","Ενεργά AI","Εφαρμογή","Επαναφορά μετρητών AI","Αποκατάσταση","Όλα τα AI · μετοχές και πωλήσεις διατηρούνται · αγορές ακυρώνονται","Ορισμός μετρητών κάθε AI σε αυτό το ποσό;","Οι ρυθμίσεις AI ενημερώθηκαν"],
-};
-for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
