@@ -388,6 +388,15 @@ export type Database = {
         Returns: Json
       }
       admin_ai_status: { Args: never; Returns: Json }
+      admin_issue_stock: {
+        Args: {
+          p_logo_path?: string
+          p_name: string
+          p_price: number
+          p_shares: number
+        }
+        Returns: string
+      }
       admin_reset_ai_cash: { Args: { p_cash: number }; Returns: Json }
       admin_set_ai_count: { Args: { p_count: number }; Returns: undefined }
       admin_set_delisted: {
