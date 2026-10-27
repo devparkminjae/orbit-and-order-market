@@ -11,6 +11,7 @@ import { CURRENCIES, fmtMoney, fmtNum, type Currency } from "@/lib/money";
 import { CandleChart, buildCandles } from "./CandleChart";
 import { CompanyPanel } from "./CompanyPanel";
 import { companyLogoUrl } from "@/lib/company-media";
+import { AiControls } from "./AiControls";
 
 export type Account = {
   id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
@@ -30,6 +31,10 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
   const [marketOpen, setMarketOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const aiStatus = useQuery({ queryKey: ["aiStatus"], refetchInterval: 5000, queryFn: async () => {
+    const {data,error} = await supabase.rpc("ai_status"); if(error) throw error;
+    return data as {active_count:number};
+  }});
 
   // AI traders: any connected player nudges the throttled server tick.
   useEffect(() => {
@@ -158,7 +163,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
         >
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
-        <span className="flex items-center gap-1 text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-up" />{t("aiTraders")} ×3</span>
+        <span className="flex items-center gap-1 text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-up" />{t("aiTraders")} ×{aiStatus.data?.active_count ?? "…"}</span>
       </div>
 
       {/* Stock header */}
@@ -424,6 +429,7 @@ function AdminPanel({ stock, onDone }: { stock: Stock; onDone: () => void }) {
   }
   return (
     <div className="space-y-6">
+      <AiControls onDone={onDone} />
       <div className="space-y-2">
         <h3 className="font-semibold">{t("news")} · {stock.symbol}</h3>
         <Input placeholder={t("newsTitle")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
