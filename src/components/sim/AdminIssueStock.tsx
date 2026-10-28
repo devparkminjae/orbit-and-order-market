@@ -12,8 +12,8 @@ export function AdminIssueStock({ onDone }: { onDone: () => void }) {
 
   async function issue() {
     const p = Number(price), q = Number(shares);
-    if (name.trim().length < 2) return toast.error('이름은 2자 이상');
-    if (!validListing(p, q)) return toast.error('최소 $0.1/주, 100,000주 이상');
+    if (name.trim().length < 2) { toast.error('이름은 2자 이상'); return; }
+    if (!validListing(p, q)) { toast.error('최소 $0.1/주, 100,000주 이상'); return; }
     setBusy(true);
     try {
       let path: string | null = null;
