@@ -29,6 +29,13 @@
       "when": 1793108199934,
       "tag": "0003_admin_issue_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793172069798,
+      "tag": "0004_bots_cross_spread",
+      "breakpoints": true
     }
   ]
 }
