@@ -36,6 +36,13 @@
       "when": 1793172069798,
       "tag": "0004_bots_cross_spread",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793172576543,
+      "tag": "0005_bots_fix_numeric_quotes",
+      "breakpoints": true
     }
   ]
 }
