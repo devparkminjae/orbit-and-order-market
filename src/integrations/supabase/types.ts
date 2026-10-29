@@ -455,6 +455,18 @@ export type Database = {
         }
         Returns: Json
       }
+      player_wealth_leaderboard: {
+        Args: never
+        Returns: {
+          cash: number
+          is_self: boolean
+          rank: number
+          reserved_cash: number
+          stock_value: number
+          total_wealth: number
+          username: string
+        }[]
+      }
       produce_product: {
         Args: { p_product: string; p_qty: number }
         Returns: undefined
