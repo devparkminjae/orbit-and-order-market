@@ -23,7 +23,7 @@ const K = [
   "newsTitle", "newsBody", "publish", "delist", "relist", "delete", "searchPh", "badLogin",
   "orderDone", "loading", "listed", "delisted", "noTrades",
   "foundCompany", "companyName", "logo", "production", "inventory", "clothing", "electronics", "vehicles", "space", "tshirt", "hoodie", "zipup", "computer", "phone", "laptop", "car", "smalltruck", "bigtruck", "unitCost", "salePrice", "demand", "produce", "sellGoods", "listStock", "issuePrice", "issueShares", "companyAccess", "salesHistory", "soldQty", "revenue", "companyDone", "saleDone", "productionDone", "listingDone", "invalidCompany", "insufficientCash", "insufficientInventory", "actionFailed", "logoLimit", "unlisted", "countryMarket", "globalFallback", "listingMinimum", "spaceLater",
-  "aiManage", "aiCount", "aiApply", "aiReset", "aiRestore", "aiPreserve", "aiConfirm", "aiDone",
+  "aiManage", "aiCount", "aiApply", "aiReset", "aiRestore", "aiPreserve", "aiConfirm", "aiDone", "aiOff", "aiOn", "aiReserved",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -60,6 +60,13 @@ const aiRows: Record<Lang, string[]> = {
   el: ["Διαχείριση AI","Ενεργά AI","Εφαρμογή","Επαναφορά μετρητών AI","Αποκατάσταση","Όλα τα AI · μετοχές και πωλήσεις διατηρούνται · αγορές ακυρώνονται","Ορισμός μετρητών κάθε AI σε αυτό το ποσό;","Οι ρυθμίσεις AI ενημερώθηκαν"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiRows[lang]);
+const aiDetailRows: Record<Lang,string[]> = {
+  ko: ['AI 끄기','AI 켜기','매수 예약금'], en: ['Turn AI off','Turn AI on','Reserved cash'],
+  ja: ['AI停止','AI起動','買い予約金'], zh: ['关闭AI','开启AI','买单冻结资金'],
+  fr: ['Désactiver IA','Activer IA','Liquidités réservées'], ru: ['Выключить ИИ','Включить ИИ','Резерв покупок'],
+  nl: ['AI uitzetten','AI aanzetten','Gereserveerd geld'], el: ['Απενεργοποίηση AI','Ενεργοποίηση AI','Δεσμευμένα μετρητά'],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiDetailRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
