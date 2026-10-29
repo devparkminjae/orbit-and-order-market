@@ -43,6 +43,13 @@
       "when": 1793172576543,
       "tag": "0005_bots_fix_numeric_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793242147186,
+      "tag": "0006_repair_ai_controls_and_lot_quotes",
+      "breakpoints": true
     }
   ]
 }
