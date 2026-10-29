@@ -1,8 +1,10 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Priority: repaired AI controls, set 20 active AI with $50,000 starting cash, individual wealth/reset/off controls, 2% quote steps and 50-share orders; administrator UI and rule tests verified.
+
 - [x] Phase 1 (free): name+password login, language pick (8 langs), currency view, SISC order-book trading, 3 AI traders, candle chart (3H/1D), order book, news, stock info, open orders/cancel, market/limit buy & sell, position P/L, admin (news, delist)
 - [ ] Phase 2 (in progress): admin-only company founding before payments (name, logo upload), product production & sale probability model (1.5–2×: 30–0%), stock listing (min $0.1/share, 100,000 shares), auto news for company events, country markets by location
 - [x] Priority: added administrator AI count control (10–100) and cash reset/recovery ($50,000 initial, $5,000, $10,000), preserving shares; rule tests passed
-- [ ] Verify AI controls end-to-end as administrator: blocked by declined test-login permission; current AI count remains 3 until administrator applies a value
+- [x] Verify AI controls end-to-end as administrator: population and bulk reset succeeded; individual reset/off/on verified through UI.
 - [ ] Phase 3: space industry (globe, rockets 70% success, satellites earning per minute incl. offline time)
 - [ ] Phase 4: Pro (₩3,000/mo: 5% daily dividend, x2/x3 leverage) and Pro+ (₩15,000/mo: 10% dividend, x5/x10, inverse ETF, liquidation) — needs real payments

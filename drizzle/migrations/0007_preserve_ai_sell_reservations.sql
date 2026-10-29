@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION public._clear_ai_orders(p_bot uuid DEFAULT NULL,p_buy_only boolean DEFAULT false,p_before timestamptz DEFAULT NULL) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+BEGIN
+WITH cancelled AS (UPDATE public.orders ord SET status='cancelled' FROM public.accounts acc WHERE acc.id=ord.user_id AND acc.is_bot AND (p_bot IS NULL OR acc.id=p_bot) AND ord.status='open' AND ord.side='buy' AND (p_before IS NULL OR ord.created_at<p_before) RETURNING ord.user_id,ord.price,ord.remaining)
+UPDATE public.accounts acc SET cash=acc.cash+refund.amount FROM (SELECT user_id,sum(price*remaining) amount FROM cancelled GROUP BY user_id) refund WHERE acc.id=refund.user_id;
+WITH restored AS (SELECT ord.user_id,ord.stock_id,sum(ord.remaining)::bigint qty FROM public.orders ord JOIN public.accounts acc ON acc.id=ord.user_id WHERE acc.is_bot AND (p_bot IS NULL OR acc.id=p_bot) AND ord.status='open' AND ord.side='sell' AND NOT p_buy_only AND (p_before IS NULL OR ord.created_at<p_before) GROUP BY ord.user_id,ord.stock_id)
+UPDATE public.holdings h SET qty=h.qty+r.qty FROM restored r WHERE h.user_id=r.user_id AND h.stock_id=r.stock_id;
+UPDATE public.orders ord SET status='cancelled' FROM public.accounts acc WHERE acc.id=ord.user_id AND acc.is_bot AND (p_bot IS NULL OR acc.id=p_bot) AND ord.status='open' AND ord.side='sell' AND NOT p_buy_only AND (p_before IS NULL OR ord.created_at<p_before);
+END $$;

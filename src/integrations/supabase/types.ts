@@ -376,6 +376,10 @@ export type Database = {
         Args: { p_order: string; p_user: string }
         Returns: undefined
       }
+      _clear_ai_orders: {
+        Args: { p_before?: string; p_bot?: string; p_buy_only?: boolean }
+        Returns: undefined
+      }
       _place_order: {
         Args: {
           p_price: number
@@ -387,6 +391,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_ai_list: { Args: never; Returns: Json }
       admin_ai_status: { Args: never; Returns: Json }
       admin_issue_stock: {
         Args: {
@@ -398,11 +403,17 @@ export type Database = {
         Returns: string
       }
       admin_reset_ai_cash: { Args: { p_cash: number }; Returns: Json }
+      admin_reset_one_ai: { Args: { p_bot: string }; Returns: undefined }
       admin_set_ai_count: { Args: { p_count: number }; Returns: undefined }
       admin_set_delisted: {
         Args: { p_delisted: boolean; p_stock: string }
         Returns: undefined
       }
+      admin_toggle_ai: {
+        Args: { p_active: boolean; p_bot: string }
+        Returns: undefined
+      }
+      ai_quote_step: { Args: { p_price: number }; Returns: number }
       ai_status: { Args: never; Returns: Json }
       bot_tick: { Args: never; Returns: undefined }
       cancel_order: { Args: { p_order: string }; Returns: undefined }
