@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Add player nickname total-wealth rankings visible to every player.
+
 - [x] Priority: repaired AI controls, set 20 active AI with $50,000 starting cash, individual wealth/reset/off controls, 2% quote steps and 50-share orders; administrator UI and rule tests verified.
 
 - [x] Phase 1 (free): name+password login, language pick (8 langs), currency view, SISC order-book trading, 3 AI traders, candle chart (3H/1D), order book, news, stock info, open orders/cancel, market/limit buy & sell, position P/L, admin (news, delist)
