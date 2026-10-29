@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Priority: repair AI controls, set 20 active AI with $50,000 starting cash, individual wealth/reset/off controls, 2% quote steps and 50-share orders.
+
 - [x] Phase 1 (free): name+password login, language pick (8 langs), currency view, SISC order-book trading, 3 AI traders, candle chart (3H/1D), order book, news, stock info, open orders/cancel, market/limit buy & sell, position P/L, admin (news, delist)
 - [ ] Phase 2 (in progress): admin-only company founding before payments (name, logo upload), product production & sale probability model (1.5–2×: 30–0%), stock listing (min $0.1/share, 100,000 shares), auto news for company events, country markets by location
 - [x] Priority: added administrator AI count control (10–100) and cash reset/recovery ($50,000 initial, $5,000, $10,000), preserving shares; rule tests passed
