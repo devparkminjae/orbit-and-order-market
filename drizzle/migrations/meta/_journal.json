@@ -50,6 +50,13 @@
       "when": 1793242147186,
       "tag": "0006_repair_ai_controls_and_lot_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793242228275,
+      "tag": "0007_preserve_ai_sell_reservations",
+      "breakpoints": true
     }
   ]
 }
