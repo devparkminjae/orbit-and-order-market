@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
 - [ ] Add player nickname total-wealth rankings visible to every player.
+- [ ] Diagnose current Cloud database pressure, identify likely cause, and compare optimization versus instance cost without resizing.
 
 - [x] Priority: repaired AI controls, set 20 active AI with $50,000 starting cash, individual wealth/reset/off controls, 2% quote steps and 50-share orders; administrator UI and rule tests verified.
 
