@@ -13,6 +13,7 @@ import { CompanyPanel } from "./CompanyPanel";
 import { companyLogoUrl } from "@/lib/company-media";
 import { AiControls } from "./AiControls";
 import { AdminIssueStock } from "./AdminIssueStock";
+import { WealthRankings } from "./WealthRankings";
 
 export type Account = {
   id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
@@ -139,6 +140,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
         </Button>
         <div className="num mx-2 hidden text-sm font-bold tracking-widest text-primary sm:block">SISC</div>
         <Button variant="secondary" size="sm" onClick={() => setMarketOpen(true)}>🌐 {t("market")}</Button>
+        <WealthRankings currency={cur} userId={account.id} />
         <Input
           value={search}
           onChange={(e) => { setSearch(e.target.value); setMarketOpen(true); }}
