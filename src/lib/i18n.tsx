@@ -25,6 +25,7 @@ const K = [
   "foundCompany", "companyName", "logo", "production", "inventory", "clothing", "electronics", "vehicles", "space", "tshirt", "hoodie", "zipup", "computer", "phone", "laptop", "car", "smalltruck", "bigtruck", "unitCost", "salePrice", "demand", "produce", "sellGoods", "listStock", "issuePrice", "issueShares", "companyAccess", "salesHistory", "soldQty", "revenue", "companyDone", "saleDone", "productionDone", "listingDone", "invalidCompany", "insufficientCash", "insufficientInventory", "actionFailed", "logoLimit", "unlisted", "countryMarket", "globalFallback", "listingMinimum", "spaceLater",
   "aiManage", "aiCount", "aiApply", "aiReset", "aiRestore", "aiPreserve", "aiConfirm", "aiDone", "aiOff", "aiOn", "aiReserved",
   "wealthRankings", "rank", "nickname", "totalWealth", "you", "noPlayers",
+  "indices", "listIndex", "indexName", "chooseStocks", "viewOnly", "noIndices", "indexDone",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -80,6 +81,18 @@ const rankingRows: Record<Lang, string[]> = {
   el: ["Κατάταξη περιουσίας", "Θέση", "Ψευδώνυμο", "Συνολική περιουσία", "Εσείς", "Δεν υπάρχουν παίκτες"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...rankingRows[lang]);
+
+const indexRows: Record<Lang, string[]> = {
+  ko: ["종합지수", "종합지수 상장", "지수 이름", "주식 고르기", "관람 전용", "상장된 종합지수가 없습니다", "종합지수 상장 완료"],
+  en: ["Indices", "List index", "Index name", "Choose stocks", "View only", "No indices listed", "Index listed"],
+  ja: ["総合指数", "指数上場", "指数名", "銘柄を選択", "閲覧専用", "指数はありません", "指数上場完了"],
+  zh: ["综合指数", "指数上市", "指数名称", "选择股票", "仅供查看", "暂无指数", "指数已上市"],
+  fr: ["Indices", "Publier un indice", "Nom de l’indice", "Choisir des actions", "Consultation seule", "Aucun indice", "Indice publié"],
+  ru: ["Индексы", "Создать индекс", "Название индекса", "Выбрать акции", "Только просмотр", "Индексов пока нет", "Индекс создан"],
+  nl: ["Indices", "Index noteren", "Indexnaam", "Kies aandelen", "Alleen bekijken", "Geen indices", "Index genoteerd"],
+  el: ["Δείκτες", "Εισαγωγή δείκτη", "Όνομα δείκτη", "Επιλογή μετοχών", "Μόνο προβολή", "Δεν υπάρχουν δείκτες", "Ο δείκτης εισήχθη"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...indexRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
