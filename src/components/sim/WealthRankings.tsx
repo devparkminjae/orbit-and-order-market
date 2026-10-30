@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n";
 import { fmtMoney, type Currency } from "@/lib/money";
+import { totalWealth } from "@/lib/wealth-rules";
 
 export function WealthRankings({ currency, userId }: { currency: Currency; userId: string }) {
   const t = useT();
@@ -27,7 +28,7 @@ export function WealthRankings({ currency, userId }: { currency: Currency; userI
       <DialogContent className="max-w-2xl">
         <DialogHeader><DialogTitle className="flex items-center gap-2"><Trophy className="size-5 text-primary" />{t("wealthRankings")}</DialogTitle></DialogHeader>
         <div className="flex flex-wrap items-center gap-2 border-b pb-3">
-          {own && <div className="min-w-0 flex-1 text-sm"><span className="font-semibold">{t("you")} · #{own.rank}</span><span className="num ml-3 break-all text-primary">{fmtMoney(Number(own.total_wealth), currency)}</span></div>}
+          {own && <div className="min-w-0 flex-1 text-sm"><span className="font-semibold">{t("you")} · #{own.rank}</span><span className="num ml-3 break-all text-primary">{fmtMoney(totalWealth(own), currency)}</span></div>}
           <Button variant="outline" size="icon" className="ml-auto shrink-0" title={t("aiRestore")} aria-label={t("aiRestore")} disabled={rankings.isFetching} onClick={() => rankings.refetch()}><RefreshCw className={`size-4 ${rankings.isFetching ? "motion-safe:animate-spin" : ""}`} /></Button>
         </div>
         {rankings.isPending ? <p className="py-6 text-center text-muted-foreground">{t("loading")}</p> : rankings.isError ? <p role="alert" className="py-6 text-center text-destructive">{t("actionFailed")}</p> : !rankings.data?.length ? <p className="py-6 text-center text-muted-foreground">{t("noPlayers")}</p> :
@@ -37,7 +38,7 @@ export function WealthRankings({ currency, userId }: { currency: Currency; userI
               <tbody className="divide-y">{rankings.data.map((row, index) => <tr key={`${row.username}-${index}`} aria-current={row.is_self ? "true" : undefined} className={row.is_self ? "bg-primary/10" : ""}>
                 <td className="num py-3 align-top font-semibold text-primary">{row.rank}</td>
                 <td className="break-all py-3 pr-2 align-top font-medium">{row.username}{row.is_self && <span className="ml-1 text-xs text-primary">({t("you")})</span>}</td>
-                <td className="num break-all py-3 text-right align-top font-semibold">{fmtMoney(Number(row.total_wealth), currency)}</td>
+                <td className="num break-all py-3 text-right align-top font-semibold">{fmtMoney(totalWealth(row), currency)}</td>
               </tr>)}</tbody>
             </table>
           </div>}
