@@ -184,6 +184,57 @@ export type Database = {
           },
         ]
       }
+      market_index_members: {
+        Row: {
+          index_id: string
+          stock_id: string
+        }
+        Insert: {
+          index_id: string
+          stock_id: string
+        }
+        Update: {
+          index_id?: string
+          stock_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_index_members_index_id_fkey"
+            columns: ["index_id"]
+            isOneToOne: false
+            referencedRelation: "market_indices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_index_members_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_indices: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       news: {
         Row: {
           body: string
@@ -427,6 +478,10 @@ export type Database = {
           o: number
           v: number
         }[]
+      }
+      create_market_index: {
+        Args: { p_name: string; p_stocks: string[] }
+        Returns: string
       }
       found_company: {
         Args: { p_logo_path?: string; p_name: string }
