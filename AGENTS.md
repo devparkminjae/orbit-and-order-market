@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Player wealth rankings are read through an authenticated PostgreSQL RPC exposing nicknames and calculated wealth only; count both buy cash and sell share reservations at last prices (including delisted holdings), excluding bots, so orders do not hide wealth or disclose account identities.
 - All trading/money mutations run in security-definer Postgres functions (place_order, cancel_order, bot_tick); tables are read-only to clients so balances can't be forged.
 - Player login maps the name to a synthetic hex email and pads the password (src/lib/money.ts) because auth requires email + 6-char passwords.
 - AI traders run inside the throttled `bot_tick` RPC, nudged by connected clients every 5s, since workers are stateless.

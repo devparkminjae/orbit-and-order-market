@@ -24,6 +24,7 @@ const K = [
   "orderDone", "loading", "listed", "delisted", "noTrades",
   "foundCompany", "companyName", "logo", "production", "inventory", "clothing", "electronics", "vehicles", "space", "tshirt", "hoodie", "zipup", "computer", "phone", "laptop", "car", "smalltruck", "bigtruck", "unitCost", "salePrice", "demand", "produce", "sellGoods", "listStock", "issuePrice", "issueShares", "companyAccess", "salesHistory", "soldQty", "revenue", "companyDone", "saleDone", "productionDone", "listingDone", "invalidCompany", "insufficientCash", "insufficientInventory", "actionFailed", "logoLimit", "unlisted", "countryMarket", "globalFallback", "listingMinimum", "spaceLater",
   "aiManage", "aiCount", "aiApply", "aiReset", "aiRestore", "aiPreserve", "aiConfirm", "aiDone", "aiOff", "aiOn", "aiReserved",
+  "wealthRankings", "rank", "nickname", "totalWealth", "you", "noPlayers",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -67,6 +68,18 @@ const aiDetailRows: Record<Lang,string[]> = {
   nl: ['AI uitzetten','AI aanzetten','Gereserveerd geld'], el: ['Απενεργοποίηση AI','Ενεργοποίηση AI','Δεσμευμένα μετρητά'],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiDetailRows[lang]);
+
+const rankingRows: Record<Lang, string[]> = {
+  ko: ["재산 순위", "순위", "닉네임", "총재산", "나", "아직 플레이어가 없습니다"],
+  en: ["Wealth rankings", "Rank", "Nickname", "Total wealth", "You", "No players yet"],
+  ja: ["資産ランキング", "順位", "ニックネーム", "総資産", "自分", "プレイヤーはまだいません"],
+  zh: ["财富排行", "排名", "昵称", "总资产", "我", "暂无玩家"],
+  fr: ["Classement des patrimoines", "Rang", "Pseudo", "Patrimoine total", "Vous", "Aucun joueur"],
+  ru: ["Рейтинг состояния", "Место", "Никнейм", "Общее состояние", "Вы", "Игроков пока нет"],
+  nl: ["Vermogensranglijst", "Rang", "Spelersnaam", "Totaal vermogen", "Jij", "Nog geen spelers"],
+  el: ["Κατάταξη περιουσίας", "Θέση", "Ψευδώνυμο", "Συνολική περιουσία", "Εσείς", "Δεν υπάρχουν παίκτες"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...rankingRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
