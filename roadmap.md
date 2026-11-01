@@ -1,7 +1,8 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Delete filled/cancelled orders while preserving open orders and trade history; leave AI unchanged.
-- [ ] Keep nickname wealth rankings for all players and add admin-created, shared, non-tradable sum-of-selected-stock indices.
+- [x] One-time deletion of 759,590 filled/cancelled orders; preserved open orders and trade history; AI unchanged. New completed orders continue accumulating.
+- [x] Keep nickname wealth rankings and implement admin-created shared view-only indices that sum component prices; schema and six rule tests passed.
+- [ ] Verify index creation/readback through administrator UI — blocked by declined administrator test sign-in. User must sign in as administrator to complete verification.
 
 - [x] Add player nickname total-wealth rankings visible to every player; authenticated UI verified with 516 players, reservation totals, own rank, desktop/mobile and tests.
 - [x] Diagnose current Cloud database pressure, identify likely cause, and compare optimization versus instance cost without resizing; current snapshots stable, historical disk I/O warning, polling and order churn identified, costs explained. No pressure-related changes authorized or applied.
