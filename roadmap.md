@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Improve Google discovery for “모의주식” without adding visible explanation; metadata, sitemap and Search Console setup where authorized.
+
 - [x] One-time deletion of 759,590 filled/cancelled orders; preserved open orders and trade history; AI unchanged. New completed orders continue accumulating.
 - [x] Keep nickname wealth rankings and implement admin-created shared view-only indices that sum component prices; schema and six rule tests passed.
 - [ ] Verify index creation/readback through administrator UI — blocked by declined administrator test sign-in. User must sign in as administrator to complete verification.
