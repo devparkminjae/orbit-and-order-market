@@ -75,10 +75,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { property: "og:site_name", content: "SISC 모의주식" },
+      { name: "google-site-verification", content: "JDsTYYdlUniMUbvg0WJGICO6798gZBaOxDtV6E_Ht9E" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

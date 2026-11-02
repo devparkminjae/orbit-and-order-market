@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Sitemap paths derive from explicit route staticData decisions; include only the public entry page and never authenticated trading data, so discovery cannot expose accounts.
 - Composite indices live separately from tradable stocks, with authenticated shared reads and admin-validated creation; their displayed value sums current component prices and they never enter order or AI paths.
 - Completed-order cleanup removes only filled/cancelled orders; retain open reservations and the independent trades history so charts and balances remain intact.
 - Player wealth rankings are read through an authenticated PostgreSQL RPC exposing nicknames and calculated wealth only; count both buy cash and sell share reservations at last prices (including delisted holdings), excluding bots, so orders do not hide wealth or disclose account identities.

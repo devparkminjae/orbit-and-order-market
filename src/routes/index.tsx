@@ -7,15 +7,18 @@ import { TradeApp, type Account } from "@/components/sim/TradeApp";
 import { LANGS, LangContext, type Lang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "SISC Exchange — 모의주식 거래소" },
-      { name: "description", content: "Trade simulated stocks with players worldwide and AI traders. Real order-book price moves." },
-      { property: "og:title", content: "SISC Exchange — 모의주식 거래소" },
-      { property: "og:description", content: "A global mock stock exchange driven by a live order book." },
+      { title: "모의주식 — SISC 온라인 주식 게임" },
+      { name: "description", content: "SISC 모의주식 게임. 가상 자금 $5,000로 시작하고 전 세계 플레이어 및 AI와 같은 시장에서 거래하세요. 주문 체결로 움직이는 주가와 닉네임 재산 순위를 만나보세요." },
+      { property: "og:title", content: "모의주식 — SISC 온라인 주식 게임" },
+      { property: "og:description", content: "가상 $5,000로 시작하는 SISC 모의주식 게임. 플레이어와 AI가 함께 거래하는 공유시장과 닉네임 재산 순위." },
+      { property: "og:url", content: "https://orbit-and-order-market.lovable.app/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://orbit-and-order-market.lovable.app/" }],
   }),
   component: Index,
 });
@@ -45,7 +48,7 @@ function Index() {
     refreshAccount();
   }, [refreshAccount]);
 
-  if (session === undefined) return null;
+  if (session === undefined) return <LoginScreen />;
   if (!session) return <LoginScreen />;
   if (!account) return <div className="p-10 text-muted-foreground">…</div>;
 
