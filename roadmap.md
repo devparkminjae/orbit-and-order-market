@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Administrator global news: publish with selected affected stocks, expire/delete after five days, shared headline/body with publication-relative stock changes, and AI sentiment-driven cancellation/trading.
+
 - [ ] Improve Google discovery for “모의주식” without adding visible explanation; metadata, sitemap and Search Console setup where authorized.
 
 - [x] One-time deletion of 759,590 filled/cancelled orders; preserved open orders and trade history; AI unchanged. New completed orders continue accumulating.
