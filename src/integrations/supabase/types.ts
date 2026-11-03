@@ -267,6 +267,45 @@ export type Database = {
           },
         ]
       }
+      news_stock_impacts: {
+        Row: {
+          news_id: string
+          publication_price: number
+          reason: string
+          sentiment: string
+          stock_id: string
+        }
+        Insert: {
+          news_id: string
+          publication_price: number
+          reason?: string
+          sentiment: string
+          stock_id: string
+        }
+        Update: {
+          news_id?: string
+          publication_price?: number
+          reason?: string
+          sentiment?: string
+          stock_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "news_stock_impacts_news_id_fkey"
+            columns: ["news_id"]
+            isOneToOne: false
+            referencedRelation: "news"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "news_stock_impacts_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
@@ -527,6 +566,15 @@ export type Database = {
         Returns: undefined
       }
       product_cost: { Args: { p_product: string }; Returns: number }
+      publish_world_news: {
+        Args: {
+          p_author: string
+          p_body: string
+          p_impacts: Json
+          p_title: string
+        }
+        Returns: string
+      }
       purchase_probability: { Args: { p_markup: number }; Returns: number }
       sell_product: {
         Args: { p_price: number; p_product: string; p_qty: number }
@@ -537,6 +585,7 @@ export type Database = {
         Returns: undefined
       }
       stock_info: { Args: { p_stock: string }; Returns: Json }
+      world_news_feed: { Args: never; Returns: Json }
     }
     Enums: {
       [_ in never]: never

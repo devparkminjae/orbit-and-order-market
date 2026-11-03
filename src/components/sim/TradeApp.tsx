@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { LANGS, useT, type Lang } from "@/lib/i18n";
 import { CURRENCIES, fmtMoney, fmtNum, type Currency } from "@/lib/money";
 import { CandleChart, buildCandles } from "./CandleChart";
@@ -15,6 +14,7 @@ import { AiControls } from "./AiControls";
 import { AdminIssueStock } from "./AdminIssueStock";
 import { WealthRankings } from "./WealthRankings";
 import { MarketIndices } from "./MarketIndices";
+import { WorldNewsButton, WorldNewsFeed, WorldNewsPublisher } from "./WorldNews";
 
 export type Account = {
   id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
@@ -91,13 +91,6 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     refetchInterval: 3000,
     queryFn: async () => (await supabase.from("holdings").select("*").eq("stock_id", sid!).maybeSingle()).data,
   });
-  const news = useQuery({
-    queryKey: ["news", sid],
-    enabled: !!sid,
-    refetchInterval: 8000,
-    queryFn: async () =>
-      (await supabase.from("news").select("*").or(`stock_id.eq.${sid},stock_id.is.null`).order("created_at", { ascending: false }).limit(30)).data ?? [],
-  });
   const info = useQuery({
     queryKey: ["info", sid],
     enabled: !!sid && tab === "info",
@@ -143,6 +136,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
         <Button variant="secondary" size="sm" onClick={() => setMarketOpen(true)}>🌐 {t("market")}</Button>
         <WealthRankings currency={cur} userId={account.id} />
         <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={account.is_admin} />
+        <WorldNewsButton />
         <Input
           value={search}
           onChange={(e) => { setSearch(e.target.value); setMarketOpen(true); }}
@@ -213,18 +207,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
           </>
         )}
         {tab === "book" && <OrderBook rows={(book.data ?? []) as never} money={money} last={stock.last_price} />}
-        {tab === "news" && (
-          <ul className="divide-y">
-            {(news.data ?? []).length === 0 && <li className="py-6 text-center text-muted-foreground">{t("noNews")}</li>}
-            {(news.data ?? []).map((n) => (
-              <li key={n.id} className="py-3">
-                <div className="text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</div>
-                <div className="font-semibold">{n.title}</div>
-                {n.body && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{n.body}</p>}
-              </li>
-            ))}
-          </ul>
-        )}
+        {tab === "news" && <WorldNewsFeed />}
         {tab === "info" && (
           <div className="grid gap-4 sm:grid-cols-3">
             <Stat label={t("volume24h")} value={money(Number(info.data?.volume_24h ?? 0))} />
@@ -232,7 +215,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
             <Stat label={t("totalShares")} value={fmtNum(Number(info.data?.total_shares ?? stock.total_shares))} />
           </div>
         )}
-        {tab === "admin" && account.is_admin && <AdminPanel stock={stock} onDone={refreshAll} />}
+        {tab === "admin" && account.is_admin && <AdminPanel stock={stock} stocks={stocks.data ?? []} onDone={refreshAll} />}
       </div>
 
       {/* My open orders */}
@@ -418,30 +401,17 @@ function OrderForm({ side, stock, money, cur, onDone, max }: {
   );
 }
 
-function AdminPanel({ stock, onDone }: { stock: Stock; onDone: () => void }) {
+function AdminPanel({ stock, stocks, onDone }: { stock: Stock; stocks: Stock[]; onDone: () => void }) {
   const t = useT();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
   const news = useQuery({
     queryKey: ["adminNews"],
     queryFn: async () => (await supabase.from("news").select("*").order("created_at", { ascending: false }).limit(50)).data ?? [],
   });
-  async function publish() {
-    if (!title.trim()) return;
-    const { error } = await supabase.from("news").insert({ title: title.trim().slice(0, 200), body: body.slice(0, 4000), stock_id: stock.id });
-    if (error) toast.error(error.message);
-    else { setTitle(""); setBody(""); news.refetch(); onDone(); }
-  }
   return (
     <div className="space-y-6">
       <AiControls onDone={onDone} />
       <AdminIssueStock onDone={onDone} />
-      <div className="space-y-2">
-        <h3 className="font-semibold">{t("news")} · {stock.symbol}</h3>
-        <Input placeholder={t("newsTitle")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
-        <Textarea placeholder={t("newsBody")} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} />
-        <Button onClick={publish}>{t("publish")}</Button>
-      </div>
+      <WorldNewsPublisher stocks={stocks} onDone={onDone} />
       <ul className="divide-y">
         {(news.data ?? []).map((n) => (
           <li key={n.id} className="flex items-center gap-2 py-2 text-sm">

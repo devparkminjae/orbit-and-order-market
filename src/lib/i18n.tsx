@@ -26,6 +26,7 @@ const K = [
   "aiManage", "aiCount", "aiApply", "aiReset", "aiRestore", "aiPreserve", "aiConfirm", "aiDone", "aiOff", "aiOn", "aiReserved",
   "wealthRankings", "rank", "nickname", "totalWealth", "you", "noPlayers",
   "indices", "listIndex", "indexName", "chooseStocks", "viewOnly", "noIndices", "indexDone",
+  "worldNews", "affectedStocks", "positiveNews", "negativeNews", "neutralNews", "sincePublication", "newsAnalyzing", "newsPublished", "newsExpires",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -93,6 +94,18 @@ const indexRows: Record<Lang, string[]> = {
   el: ["Δείκτες", "Εισαγωγή δείκτη", "Όνομα δείκτη", "Επιλογή μετοχών", "Μόνο προβολή", "Δεν υπάρχουν δείκτες", "Ο δείκτης εισήχθη"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...indexRows[lang]);
+
+const worldNewsRows: Record<Lang, string[]> = {
+  ko: ["세계 뉴스", "영향권", "호재", "악재", "중립", "발행 후 총 변화", "AI 분석 중…", "세계 뉴스 발행 완료", "삭제 예정"],
+  en: ["World news", "Affected stocks", "Positive", "Negative", "Neutral", "Total change since publication", "AI analyzing…", "World news published", "Expires"],
+  ja: ["世界ニュース", "影響銘柄", "好材料", "悪材料", "中立", "公開後の総変動", "AI分析中…", "世界ニュース公開完了", "削除予定"],
+  zh: ["世界新闻", "受影响股票", "利好", "利空", "中性", "发布后总变化", "AI分析中…", "世界新闻已发布", "删除时间"],
+  fr: ["Actualités mondiales", "Actions concernées", "Positif", "Négatif", "Neutre", "Variation totale depuis publication", "Analyse IA…", "Actualité publiée", "Expiration"],
+  ru: ["Мировые новости", "Затронутые акции", "Позитив", "Негатив", "Нейтрально", "Изменение с публикации", "Анализ ИИ…", "Новость опубликована", "Удаление"],
+  nl: ["Wereldnieuws", "Betrokken aandelen", "Positief", "Negatief", "Neutraal", "Totale verandering sinds publicatie", "AI-analyse…", "Wereldnieuws gepubliceerd", "Verloopt"],
+  el: ["Παγκόσμιες ειδήσεις", "Επηρεαζόμενες μετοχές", "Θετικό", "Αρνητικό", "Ουδέτερο", "Συνολική αλλαγή από δημοσίευση", "Ανάλυση AI…", "Η είδηση δημοσιεύτηκε", "Διαγραφή"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...worldNewsRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
