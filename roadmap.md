@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Administrator global news: publish with selected affected stocks, expire/delete after five days, shared headline/body with publication-relative stock changes, and AI sentiment-driven cancellation/trading.
+- [x] Administrator global news: selected-stock AI analysis, atomic publication and shared title/body with publication-relative price changes; administrator publish/read/delete verified and 11 rule tests passed. Latest active news directs existing bot orders without forced price moves.
+- [ ] Publish news UI and cleanup endpoint, then confirm hourly cleanup delivery; managed schedule created but endpoint awaits publication. News hides and stops affecting AI at five days; physical deletion within the following hour after deployment.
 
 - [x] Improve Google discovery for “모의주식” without visible explanation: live metadata and public sitemap verified; Google ownership verified, property added and sitemap submitted. Rankings/indexing timing remain Google's decision.
 
