@@ -416,7 +416,11 @@ function AdminPanel({ stock, stocks, onDone }: { stock: Stock; stocks: Stock[]; 
         {(news.data ?? []).map((n) => (
           <li key={n.id} className="flex items-center gap-2 py-2 text-sm">
             <span className="flex-1">{n.title}</span>
-            <Button size="sm" variant="outline" onClick={async () => { await supabase.from("news").delete().eq("id", n.id); news.refetch(); onDone(); }}>{t("delete")}</Button>
+            <Button size="sm" variant="outline" onClick={async () => {
+              const { data, error } = await supabase.from("news").delete().eq("id", n.id).select("id");
+              if (error || !data?.length) { toast.error(error?.message ?? t("actionFailed")); return; }
+              await news.refetch(); onDone();
+            }}>{t("delete")}</Button>
           </li>
         ))}
       </ul>
