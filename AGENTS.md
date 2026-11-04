@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.
+- News visibility and AI signals expire after five days; authenticated managed cleanup removes expired rows hourly, so no account data or cleanup privileges are exposed to callers.
 - Sitemap paths derive from explicit route staticData decisions; include only the public entry page and never authenticated trading data, so discovery cannot expose accounts.
 - Composite indices live separately from tradable stocks, with authenticated shared reads and admin-validated creation; their displayed value sums current component prices and they never enter order or AI paths.
 - Completed-order cleanup removes only filled/cancelled orders; retain open reservations and the independent trades history so charts and balances remain intact.
