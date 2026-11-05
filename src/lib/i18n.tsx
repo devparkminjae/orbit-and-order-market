@@ -27,6 +27,7 @@ const K = [
   "wealthRankings", "rank", "nickname", "totalWealth", "you", "noPlayers",
   "indices", "listIndex", "indexName", "chooseStocks", "viewOnly", "noIndices", "indexDone",
   "worldNews", "affectedStocks", "positiveNews", "negativeNews", "neutralNews", "sincePublication", "newsAnalyzing", "newsPublished", "newsExpires",
+  "chartVolume", "ma10",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -106,6 +107,13 @@ const worldNewsRows: Record<Lang, string[]> = {
   el: ["Παγκόσμιες ειδήσεις", "Επηρεαζόμενες μετοχές", "Θετικό", "Αρνητικό", "Ουδέτερο", "Συνολική αλλαγή από δημοσίευση", "Ανάλυση AI…", "Η είδηση δημοσιεύτηκε", "Διαγραφή"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...worldNewsRows[lang]);
+const chartRows: Record<Lang, string[]> = {
+  ko: ["거래량 (주)", "10일 이동평균"], en: ["Volume (shares)", "10-day MA"],
+  ja: ["出来高（株）", "10日移動平均"], zh: ["成交量（股）", "10日均线"],
+  fr: ["Volume (actions)", "Moyenne mobile 10 jours"], ru: ["Объём (акции)", "Средняя за 10 дней"],
+  nl: ["Volume (aandelen)", "10-daags gemiddelde"], el: ["Όγκος (μετοχές)", "Μέσος όρος 10 ημερών"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...chartRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

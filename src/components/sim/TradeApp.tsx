@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { LANGS, useT, type Lang } from "@/lib/i18n";
 import { CURRENCIES, fmtMoney, fmtNum, type Currency } from "@/lib/money";
 import { CandleChart, buildCandles } from "./CandleChart";
+import { tenDayMovingAverage } from "@/lib/chart-indicators";
 import { CompanyPanel } from "./CompanyPanel";
 import { companyLogoUrl } from "@/lib/company-media";
 import { AiControls } from "./AiControls";
@@ -78,6 +79,17 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     refetchInterval: 3000,
     queryFn: async () => (await supabase.rpc("order_book", { p_stock: sid! })).data ?? [],
   });
+  const dailyHistory = useQuery({
+    queryKey: ["dailyHistory", sid],
+    enabled: !!sid && tab === "chart",
+    refetchInterval: 30000,
+    queryFn: async () => {
+      if (!sid) return [];
+      const { data, error } = await supabase.rpc("candles", { p_stock: sid, p_bucket: 86400, p_count: 20 });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const myOrders = useQuery({
     queryKey: ["myOrders", sid],
     enabled: !!sid,
@@ -108,6 +120,13 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     [candles.data, bucket, count, stock?.last_price],
   );
   const firstOpen = candleData[0]?.o ?? stock?.last_price ?? 0;
+  const dailyAverages = useMemo(() => {
+    const rows = dailyHistory.data ?? [];
+    if (!rows.length) return new Map<number, number>();
+    const firstDay = Math.min(...rows.map((row) => Number(row.bucket)));
+    const days = buildCandles(rows, 86400, 20, stock?.last_price ?? 1).filter((day) => day.t >= firstDay);
+    return tenDayMovingAverage(days);
+  }, [dailyHistory.data, stock?.last_price]);
   const change = stock && firstOpen ? ((stock.last_price - firstOpen) / firstOpen) * 100 : 0;
 
   function refreshAll() {
@@ -193,7 +212,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
       <div className="mt-4 rounded-xl border bg-card p-4">
         {tab === "chart" && (
           <>
-            <CandleChart candles={candleData} format={money} />
+            <CandleChart candles={candleData} format={money} averages={dailyAverages} />
             <div className="mt-2 flex gap-2">
               {(["3h", "1d"] as const).map((r) => (
                 <Button key={r} size="sm" variant={range === r ? "default" : "secondary"} onClick={() => setRange(r)}>
