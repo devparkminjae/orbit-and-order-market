@@ -2,7 +2,7 @@
 
 - [x] Add supplied Google AdSense publisher script to the document head.
 - [x] User will configure advertising directly in Google AdSense; no manual ad unit requested. Publisher script does not guarantee bottom-only placement.
-- [ ] Explain how Google AdSense pays earnings to the account holder.
+- [x] Explain AdSense earnings accumulation, account verification, bank payment setup and monthly payout conditions using Google's guidance.
 
 - [x] Administrator global news: selected-stock AI analysis, atomic publication and shared title/body with publication-relative price changes; administrator publish/read/delete verified and 11 rule tests passed. Latest active news directs existing bot orders without forced price moves.
 - [ ] Publish news UI and cleanup endpoint, then confirm hourly cleanup delivery; managed schedule created but endpoint awaits publication. News hides and stops affecting AI at five days; physical deletion within the following hour after deployment.
