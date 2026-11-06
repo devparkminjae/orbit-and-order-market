@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Load AdSense once after hydration so automatic ad DOM insertion cannot invalidate server-rendered React markup.
 - Chart indicators use existing candle read RPCs: daily closes drive the 10-day SMA independently of intraday resolution, and traded share quantities drive the lower volume histogram; no order or price mutations are involved.
 - World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.
 - News visibility and AI signals expire after five days; authenticated managed cleanup removes expired rows hourly, so no account data or cleanup privileges are exposed to callers.

@@ -7,8 +7,9 @@ export function tenDayMovingAverage(days: DailyClose[]): Map<number, number> {
   const values = new Map<number, number>();
   for (let i = 9; i < sorted.length; i++) {
     const window = sorted.slice(i - 9, i + 1);
-    if (window.every((day, j) => j === 0 || day.t - window[j - 1].t === DAY_SECONDS)) {
-      values.set(sorted[i].t, window.reduce((sum, day) => sum + day.c, 0) / 10);
+    const current = sorted[i];
+    if (current && window.every((day, j) => j === 0 || day.t - (window[j - 1]?.t ?? NaN) === DAY_SECONDS)) {
+      values.set(current.t, window.reduce((sum, day) => sum + day.c, 0) / 10);
     }
   }
   return values;
