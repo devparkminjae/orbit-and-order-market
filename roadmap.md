@@ -1,5 +1,6 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Change AI quote steps to 0.5% and replace random trading decisions with price/cost/inventory-aware profit-oriented decisions, preserving news behavior and controls.
 - [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
 - [ ] Verify indicators through signed-in chart UI — requesting user's account could not be matched for test login; requires preview sign-in. Fewer than ten days of history intentionally shows no moving average.
 - [x] Add supplied Google AdSense publisher script to the document head.
