@@ -101,15 +101,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436082066375655";
+    if (document.querySelector(`script[src="${src}"]`)) return;
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = src;
+    script.crossOrigin = "anonymous";
+    document.head.appendChild(script);
+  }, []);
   return (
     <html lang="en" className="dark">
       <head>
         <HeadContent />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5436082066375655"
-          crossOrigin="anonymous"
-        />
       </head>
       <body>
         {children}
