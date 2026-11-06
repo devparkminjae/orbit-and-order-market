@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Add lower volume histogram and true 10-day daily-close moving average; validate calculations and chart rendering.
+- [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
+- [ ] Verify indicators through signed-in chart UI — requesting user's account could not be matched for test login; requires preview sign-in. Fewer than ten days of history intentionally shows no moving average.
 - [x] Add supplied Google AdSense publisher script to the document head.
 - [x] User will configure advertising directly in Google AdSense; no manual ad unit requested. Publisher script does not guarantee bottom-only placement.
 - [x] Explain AdSense earnings accumulation, account verification, bank payment setup and monthly payout conditions using Google's guidance.
