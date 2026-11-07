@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Apply 0.5% AI quote steps and price/cost-aware profit decisions — blocked by managed migration auth_query connection timeout on two attempts. SQL retained in .lovable/pending-ai-profit.sql; local rule tests passed, live bot_tick remains unchanged and cannot yet be verified.
+- [x] Apply 0.5% AI quote steps and price/cost-aware profit decisions through migration 0011; 13 AI/news tests passed. Latest trade and recent mean guide direction, news retains priority, normal sell quotes respect acquisition cost; 50-share lots and existing controls preserved.
+- [ ] Verify new AI orders through signed-in UI — no injected session and bot_tick has not run since migration; requires preview sign-in. Rule deployment is complete but live trading remains unverified.
 - [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
 - [ ] Verify indicators through signed-in chart UI — requesting user's account could not be matched for test login; requires preview sign-in. Fewer than ten days of history intentionally shows no moving average.
 - [x] Add supplied Google AdSense publisher script to the document head.
