@@ -1,11 +1,5 @@
--- Pending: managed database migration connection timed out twice. Not applied.
-CREATE OR REPLACE FUNCTION public.ai_quote_step(p_price numeric) RETURNS numeric
-LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT greatest(.0001,round(p_price*.005,4)) $$;
-CREATE OR REPLACE FUNCTION public.ai_trade_bias(p_price numeric,p_previous numeric,p_reference numeric,p_signal text) RETURNS text
-LANGUAGE sql IMMUTABLE SET search_path=public AS $$
-SELECT CASE WHEN p_signal='positive' THEN 'buy' WHEN p_signal='negative' THEN 'sell'
-WHEN p_price>coalesce(p_previous,p_price) THEN 'sell' WHEN p_price<coalesce(p_previous,p_price) THEN 'buy'
-WHEN p_price>coalesce(p_reference,p_price)*1.005 THEN 'sell' WHEN p_price<coalesce(p_reference,p_price)*.995 THEN 'buy' ELSE 'both' END $$;
+CREATE OR REPLACE FUNCTION public.ai_quote_step(p_price numeric) RETURNS numeric LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT greatest(.0001,round(p_price*.005,4)) $$;
+CREATE OR REPLACE FUNCTION public.ai_trade_bias(p_price numeric,p_previous numeric,p_reference numeric,p_signal text) RETURNS text LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT CASE WHEN p_signal='positive' THEN 'buy' WHEN p_signal='negative' THEN 'sell' WHEN p_price>coalesce(p_previous,p_price) THEN 'sell' WHEN p_price<coalesce(p_previous,p_price) THEN 'buy' WHEN p_price>coalesce(p_reference,p_price)*1.005 THEN 'sell' WHEN p_price<coalesce(p_reference,p_price)*.995 THEN 'buy' ELSE 'both' END $$;
 REVOKE ALL ON FUNCTION public.ai_trade_bias(numeric,numeric,numeric,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.ai_trade_bias(numeric,numeric,numeric,text) TO authenticated,service_role;
 CREATE OR REPLACE FUNCTION public.bot_tick() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
