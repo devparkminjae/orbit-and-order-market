@@ -1,5 +1,6 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Restore visible AI liquidity across multiple price levels and increase executed volume without allowing every AI to sweep the book together; reproduce current thin ladders/volume, update bot_tick, add rule tests, and verify live orders/trades.
 - [x] AI now uses bounded participation in market buys, two liquidity providers per stock, and smaller lots only when cash/holdings are below 50; all eight listed stocks traded, news-positive stock retained sells and traded 100 shares in the final tick, eight rule tests and build passed.
 
 - [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
