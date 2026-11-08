@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS orders_filled_cleanup_idx ON public.orders(id) WHERE status='filled' AND remaining=0;

@@ -11,12 +11,12 @@
 
 ## Architecture rules
 - Load AdSense once after hydration so automatic ad DOM insertion cannot invalidate server-rendered React markup.
-- Chart indicators use existing candle read RPCs: daily closes drive the 10-day SMA independently of intraday resolution, and traded share quantities drive the lower volume histogram; no order or price mutations are involved.
+- Chart indicators use existing candle read RPCs: the latest 10 visible candles in the selected range drive the optional SMA, and traded share quantities drive the lower volume histogram; no order or price mutations are involved.
 - World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.
 - News visibility and AI signals expire after five days; authenticated managed cleanup removes expired rows hourly, so no account data or cleanup privileges are exposed to callers.
 - Sitemap paths derive from explicit route staticData decisions; include only the public entry page and never authenticated trading data, so discovery cannot expose accounts.
 - Composite indices live separately from tradable stocks, with authenticated shared reads and admin-validated creation; their displayed value sums current component prices and they never enter order or AI paths.
-- Completed-order cleanup removes only filled/cancelled orders; retain open reservations and the independent trades history so charts and balances remain intact.
+- Fully filled order rows are deleted in one batch per placement after their trades are recorded; retain open and partially filled reservations, cancelled orders, and the independent trades history so charts and balances remain intact.
 - Player wealth rankings are read through an authenticated PostgreSQL RPC exposing nicknames and calculated wealth only; count both buy cash and sell share reservations at last prices (including delisted holdings), excluding bots, so orders do not hide wealth or disclose account identities.
 - All trading/money mutations run in security-definer Postgres functions (place_order, cancel_order, bot_tick); tables are read-only to clients so balances can't be forged.
 - Player login maps the name to a synthetic hex email and pads the password (src/lib/money.ts) because auth requires email + 6-char passwords.
