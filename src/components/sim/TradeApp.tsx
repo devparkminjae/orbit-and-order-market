@@ -14,6 +14,7 @@ import { AiControls } from "./AiControls";
 import { AdminIssueStock } from "./AdminIssueStock";
 import { WealthRankings } from "./WealthRankings";
 import { MarketIndices } from "./MarketIndices";
+import { quickQuantity, positionProfit } from "@/lib/order-rules";
 import { WorldNewsButton, WorldNewsFeed, WorldNewsPublisher } from "./WorldNews";
 
 export type Account = {
@@ -242,7 +243,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
 
       {/* Buy / Sell */}
       <section className="mt-6 grid gap-4 md:grid-cols-2">
-        <OrderForm side="buy" stock={stock} money={money} cur={cur} onDone={refreshAll} />
+        <OrderForm side="buy" stock={stock} money={money} cur={cur} onDone={refreshAll} cash={account.cash} />
         <OrderForm side="sell" stock={stock} money={money} cur={cur} onDone={refreshAll} max={holding.data?.qty ?? 0} />
       </section>
 
@@ -253,12 +254,13 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
           const qty = holding.data.qty, avg = Number(holding.data.avg_cost);
           const total = qty * stock.last_price;
           const pnl = avg ? ((stock.last_price - avg) / avg) * 100 : 0;
+          const profit = positionProfit(stock.last_price, avg, qty);
           return (
             <div className="grid gap-4 sm:grid-cols-4">
               <Stat label={t("avgCost")} value={money(avg)} />
               <Stat label={t("shares")} value={fmtNum(qty)} />
               <Stat label={t("totalValue")} value={money(total)} />
-              <Stat label={t("pnl")} value={`${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}%`} tone={pnl >= 0 ? "up" : "down"} />
+              <Stat label={t("pnl")} value={`${pnl >= 0 ? "+" : ""}${pnl.toFixed(2)}% · ${profit >= 0 ? "+" : "-"}${money(Math.abs(profit))}`} tone={pnl >= 0 ? "up" : "down"} />
             </div>
           );
         })() : <p className="text-sm text-muted-foreground">{t("noPosition")}</p>}
@@ -340,8 +342,8 @@ function OrderBook({ rows, money, last }: { rows: { side: string; price: number;
   );
 }
 
-function OrderForm({ side, stock, money, cur, onDone, max }: {
-  side: "buy" | "sell"; stock: Stock; money: (n: number) => string; cur: Currency; onDone: () => void; max?: number;
+function OrderForm({ side, stock, money, cur, onDone, max, cash }: {
+  side: "buy" | "sell"; stock: Stock; money: (n: number) => string; cur: Currency; onDone: () => void; max?: number; cash?: number;
 }) {
   const t = useT();
   const [mode, setMode] = useState<"market" | "limit">("market");
@@ -386,7 +388,16 @@ function OrderForm({ side, stock, money, cur, onDone, max }: {
         {mode === "limit" && (
           <Input type="number" step="any" placeholder={`${t("price")} (${cur})`} value={price} onChange={(e) => setPrice(e.target.value)} />
         )}
-        <Input type="number" min={1} step={1} placeholder={t("qty")} value={qty} onChange={(e) => setQty(e.target.value)} />
+        <div className="flex gap-2">
+          <Input type="number" min={1} step={1} placeholder={t("qty")} value={qty} onChange={(e) => setQty(e.target.value)} />
+          {([0.5, 1] as const).map((fraction) => (
+            <Button key={fraction} type="button" size="sm" variant="outline" className="h-9 shrink-0" onClick={() => {
+              const unitPrice = mode === "limit" && Number(price) > 0 ? Number(price) / RATE : stock.last_price;
+              const n = quickQuantity(side, fraction, { cash: cash ?? 0, price: unitPrice, held: max ?? 0 });
+              setQty(n > 0 ? String(n) : "");
+            }}>{t(fraction === 1 ? "all" : "half")}</Button>
+          ))}
+        </div>
         {side === "sell" && <div className="text-xs text-muted-foreground">{t("shares")}: <span className="num">{fmtNum(max ?? 0)}</span></div>}
         {q > 0 && (
           <div className="num text-xs text-muted-foreground">
@@ -411,6 +422,7 @@ function AdminPanel({ stock, stocks, onDone }: { stock: Stock; stocks: Stock[]; 
     <div className="space-y-6">
       <AiControls onDone={onDone} />
       <AdminIssueStock onDone={onDone} />
+      <AdminIssueMore stock={stock} onDone={onDone} />
       <WorldNewsPublisher stocks={stocks} onDone={onDone} />
       <ul className="divide-y">
         {(news.data ?? []).map((n) => (
@@ -430,6 +442,32 @@ function AdminPanel({ stock, stocks, onDone }: { stock: Stock; stocks: Stock[]; 
           const { error } = await supabase.rpc("admin_set_delisted", { p_stock: stock.id, p_delisted: !stock.delisted });
           if (error) toast.error(error.message); else onDone();
         }}>{stock.delisted ? t("relist") : t("delist")}</Button>
+      </div>
+    </div>
+  );
+}
+
+function AdminIssueMore({ stock, onDone }: { stock: Stock; onDone: () => void }) {
+  const t = useT();
+  const [shares, setShares] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function issue() {
+    const n = Math.floor(Number(shares));
+    if (!n || n < 1) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_issue_more_shares", { p_stock: stock.id, p_shares: n });
+    setBusy(false);
+    if (error) { toast.error(t("actionFailed")); return; }
+    toast.success(`${t("issueMoreDone")} · ${fmtNum(n)}`);
+    setShares(""); onDone();
+  }
+  return (
+    <div className="space-y-2 rounded-lg border p-4">
+      <h3 className="font-semibold">{t("issueMore")} · {stock.name}</h3>
+      <div className="text-xs text-muted-foreground">{t("totalShares")}: <span className="num">{fmtNum(stock.total_shares)}</span></div>
+      <div className="flex gap-2">
+        <Input type="number" min={1} step={1} placeholder={t("issueShares")} value={shares} onChange={(e) => setShares(e.target.value)} disabled={busy || stock.delisted} />
+        <Button onClick={issue} disabled={busy || stock.delisted || !(Number(shares) >= 1)}>{t("issueMore")}</Button>
       </div>
     </div>
   );
