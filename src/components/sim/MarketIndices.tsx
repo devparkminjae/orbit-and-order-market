@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChartNoAxesCombined, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n";
 import { fmtMoney, type Currency } from "@/lib/money";
-import { indexValue, canTradeInstrument } from "@/lib/index-rules";
+import { indexValue, canTradeInstrument, sumCandles } from "@/lib/index-rules";
+import { CandleChart, buildCandles } from "./CandleChart";
 
 type ComponentStock = { id: string; name: string; last_price: number; delisted: boolean };
 export function MarketIndices({ stocks, currency, admin }: { stocks: ComponentStock[]; currency: Currency; admin: boolean }) {
@@ -38,7 +39,7 @@ export function MarketIndices({ stocks, currency, admin }: { stocks: ComponentSt
   return <>
     <Button variant="secondary" size="sm" onClick={()=>setOpen(true)}><ChartNoAxesCombined className="size-4" />{t("indices")}</Button>
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader><DialogTitle className="flex items-center gap-2"><ChartNoAxesCombined className="size-5 text-primary" />{t("indices")}</DialogTitle></DialogHeader>
         <div className="flex items-center justify-between gap-2 border-b pb-3"><span className="text-xs text-muted-foreground">{!canTradeInstrument("index") && t("viewOnly")}</span>{admin && <Button size="sm" variant="outline" onClick={()=>setCreating(!creating)} aria-expanded={creating}><Plus className="size-4" />{t("listIndex")}</Button>}</div>
         {creating && admin ? <div className="space-y-4">
@@ -47,11 +48,34 @@ export function MarketIndices({ stocks, currency, admin }: { stocks: ComponentSt
           <div className="border-t pt-3"><div className="break-all text-sm text-muted-foreground">{chosen.map(s=>s.name).join(" + ") || "—"}</div><div className="num mt-1 text-2xl font-bold text-primary">{fmtMoney(indexValue(chosen.map(s=>s.last_price)),currency)}</div></div>
           <Button className="w-full" disabled={busy || name.trim().length<2 || selected.length===0} onClick={create}>{t("listIndex")}</Button>
         </div> : indices.isPending ? <p className="py-6 text-center text-muted-foreground">{t("loading")}</p> : indices.isError ? <p role="alert" className="text-destructive">{t("actionFailed")}</p> : !indices.data?.length ? <p className="py-6 text-center text-muted-foreground">{t("noIndices")}</p> :
-          <div className="max-h-[55vh] overflow-auto divide-y">{indices.data.map(index=>{
+          <div className="divide-y">{indices.data.map(index=>{
             const components=index.market_index_members.map(m=>stocks.find(s=>s.id===m.stock_id)).filter((s):s is ComponentStock=>Boolean(s));
-            return <section key={index.id} className="py-4"><h2 className="break-all font-semibold">{index.name}</h2><div className="num mt-1 break-all text-2xl font-bold text-primary">{fmtMoney(indexValue(components.map(s=>s.last_price)),currency)}</div><div className="mt-2 break-all text-xs text-muted-foreground">{components.map(s=>s.name+(s.delisted?` (${t("delisted")})`:"")).join(" + ")}</div><div className="mt-2 divide-y">{components.map(s=><div key={s.id} className="flex justify-between gap-3 py-1 text-xs"><span className="min-w-0 break-all">{s.name}</span><span className="num shrink-0">{fmtMoney(s.last_price,currency)}</span></div>)}</div></section>;
+            return <section key={index.id} className="py-4"><h2 className="break-all font-semibold">{index.name}</h2><div className="num mt-1 break-all text-2xl font-bold text-primary">{fmtMoney(indexValue(components.map(s=>s.last_price)),currency)}</div><IndexChart stocks={components} currency={currency} /><div className="mt-2 break-all text-xs text-muted-foreground">{components.map(s=>s.name+(s.delisted?` (${t("delisted")})`:"")).join(" + ")}</div><div className="mt-2 divide-y">{components.map(s=><div key={s.id} className="flex justify-between gap-3 py-1 text-xs"><span className="min-w-0 break-all">{s.name}</span><span className="num shrink-0">{fmtMoney(s.last_price,currency)}</span></div>)}</div></section>;
           })}</div>}
       </DialogContent>
     </Dialog>
   </>;
+}
+function IndexChart({ stocks, currency }: { stocks: ComponentStock[]; currency: Currency }) {
+  const t = useT();
+  const [range, setRange] = useState<"10m" | "1d">("10m");
+  const bucket = range === "10m" ? 600 : 86400;
+  const count = range === "10m" ? 30 : 10;
+  const results = useQueries({ queries: stocks.map((s) => ({
+    queryKey: ["candles", s.id, `index-${range}`],
+    refetchInterval: 5000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("candles", { p_stock: s.id, p_bucket: bucket, p_count: count });
+      if (error) throw error;
+      return data ?? [];
+    },
+  })) });
+  const ready = results.every((r) => r.data);
+  const candles = useMemo(() => !ready ? [] : sumCandles(stocks.map((s, i) => buildCandles((results[i].data ?? []) as never, bucket, count, s.last_price))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [ready, ...results.map((r) => r.dataUpdatedAt), bucket, count, stocks]);
+  return <div className="mt-3">
+    {ready ? <CandleChart candles={candles} format={(n) => fmtMoney(n, currency)} /> : <p className="py-6 text-center text-muted-foreground">{t("loading")}</p>}
+    <div className="mt-2 flex gap-2">{(["10m", "1d"] as const).map((r) => <Button key={r} size="sm" variant={range === r ? "default" : "secondary"} onClick={() => setRange(r)}>{t(r === "10m" ? "range10m" : "range1d")}</Button>)}<span className="ml-auto self-center text-xs text-muted-foreground">{range === "10m" ? "30 × 10m" : "10 × 1d"}</span></div>
+  </div>;
 }
