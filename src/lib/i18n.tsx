@@ -27,7 +27,7 @@ const K = [
   "wealthRankings", "rank", "nickname", "totalWealth", "you", "noPlayers",
   "indices", "listIndex", "indexName", "chooseStocks", "viewOnly", "noIndices", "indexDone",
   "worldNews", "affectedStocks", "positiveNews", "negativeNews", "neutralNews", "sincePublication", "newsAnalyzing", "newsPublished", "newsExpires",
-  "chartVolume", "ma10",
+  "chartVolume", "ma10", "ma10Hide", "ma10Show",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -108,10 +108,10 @@ const worldNewsRows: Record<Lang, string[]> = {
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...worldNewsRows[lang]);
 const chartRows: Record<Lang, string[]> = {
-  ko: ["거래량 (주)", "10일 이동평균"], en: ["Volume (shares)", "10-day MA"],
-  ja: ["出来高（株）", "10日移動平均"], zh: ["成交量（股）", "10日均线"],
-  fr: ["Volume (actions)", "Moyenne mobile 10 jours"], ru: ["Объём (акции)", "Средняя за 10 дней"],
-  nl: ["Volume (aandelen)", "10-daags gemiddelde"], el: ["Όγκος (μετοχές)", "Μέσος όρος 10 ημερών"],
+  ko: ["거래량 (주)", "10봉 이동평균", "이동평균선 끄기", "이동평균선 켜기"], en: ["Volume (shares)", "10-candle MA", "Hide moving average", "Show moving average"],
+  ja: ["出来高（株）", "10本移動平均", "移動平均線を隠す", "移動平均線を表示"], zh: ["成交量（股）", "10根K线均值", "隐藏移动平均线", "显示移动平均线"],
+  fr: ["Volume (actions)", "Moyenne 10 bougies", "Masquer la moyenne", "Afficher la moyenne"], ru: ["Объём (акции)", "Средняя 10 свечей", "Скрыть среднюю", "Показать среднюю"],
+  nl: ["Volume (aandelen)", "10-candles gemiddelde", "Gemiddelde verbergen", "Gemiddelde tonen"], el: ["Όγκος (μετοχές)", "Μέσος 10 κεριών", "Απόκρυψη μέσου", "Εμφάνιση μέσου"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...chartRows[lang]);
 

@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { averageAt, DAY_SECONDS, tenDayMovingAverage } from "./chart-indicators";
+import { averageAt, tenCandleMovingAverage } from "./chart-indicators";
 
-describe("10-day daily-close average", () => {
-  const days = Array.from({ length: 11 }, (_, i) => ({ t: i * DAY_SECONDS, c: i + 1 }));
-  it("averages exactly ten daily closing prices", () => {
-    const values = tenDayMovingAverage(days);
-    expect(values.get(9 * DAY_SECONDS)).toBe(5.5);
-    expect(values.get(10 * DAY_SECONDS)).toBe(6.5);
-    expect(values.has(8 * DAY_SECONDS)).toBe(false);
+describe("10-candle moving average", () => {
+  const candles = Array.from({ length: 11 }, (_, i) => ({ t: i * 360, c: i + 1 }));
+  it("averages exactly ten visible candle closing prices", () => {
+    const values = tenCandleMovingAverage(candles);
+    expect(values.get(9 * 360)).toBe(5.5);
+    expect(values.get(10 * 360)).toBe(6.5);
+    expect(values.has(8 * 360)).toBe(false);
   });
-  it("uses daily averages rather than ten intraday candles", () => {
-    expect(averageAt(9 * DAY_SECONDS + 360, tenDayMovingAverage(days))).toBe(5.5);
+  it("uses intraday candles rather than calendar days", () => {
+    expect(averageAt(9 * 360, tenCandleMovingAverage(candles))).toBe(5.5);
   });
-  it("does not invent an average when a day is missing", () => {
-    expect(tenDayMovingAverage(days.filter((day) => day.t !== 5 * DAY_SECONDS)).size).toBe(0);
+  it("uses ten chart candles even when their time buckets are not consecutive days", () => {
+    const irregular = candles.map((candle, index) => ({ ...candle, t: index * 172800 }));
+    expect(tenCandleMovingAverage(irregular).size).toBe(2);
   });
 });
