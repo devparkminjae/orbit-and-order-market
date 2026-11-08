@@ -148,6 +148,13 @@
       "when": 1794147727139,
       "tag": "0020_anchor_ai_mean_reversion",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794147908557,
+      "tag": "0021_ai_market_price_protection",
+      "breakpoints": true
     }
   ]
 }

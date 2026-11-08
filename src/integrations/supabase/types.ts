@@ -503,6 +503,10 @@ export type Database = {
         Args: { p_active: boolean; p_bot: string }
         Returns: undefined
       }
+      ai_fair_price: {
+        Args: { p_last: number; p_median: number }
+        Returns: number
+      }
       ai_quote_step: { Args: { p_price: number }; Returns: number }
       ai_reversion_probability: {
         Args: { p_price: number; p_target: number }
