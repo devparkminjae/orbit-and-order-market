@@ -120,6 +120,13 @@
       "when": 1794146601634,
       "tag": "0016_balance_ai_execution_and_mean_reversion",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794146976327,
+      "tag": "0017_remove_fully_filled_orders_after_trade",
+      "breakpoints": true
     }
   ]
 }
