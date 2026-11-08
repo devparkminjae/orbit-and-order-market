@@ -1,13 +1,13 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Calculate the moving average from the latest 10 visible candles, add a moving-average show/hide control, and automatically remove fully filled order rows while preserving trades and open reservations; verify chart behavior and trading integrity.
+- [x] Moving average now uses the latest 10 visible candles with a working show/hide button; fully filled orders are batch-deleted after trade recording, with historical filled rows cleaned in batches. Verified signed-in chart toggling, three calculation tests, 447 new trades with zero retained filled orders, preserved open/partial reservations and trade history, and successful AI execution in 2.12 seconds.
 - [x] Added symmetric AI market buys/sells and 100-trade mean-reversion actions, reduced orders to 10–300 shares, and preserved 0.5% spacing. Three successful live ticks produced 304 AI-to-AI fills with both upward and downward executions; all new open orders were within the size range, 13 rule tests and build passed.
 - [x] Fixed missing stock buy orders with dedicated AI liquidity pairs and AI-only market counterparties; changed initial/reset cash to $200,000 and orders to random 10–1,000 shares while preserving 0.5% quote spacing. Reset all 100 AI accounts, verified every listed stock has buy orders after repeated successful ticks, 11 rule tests and build passed.
 - [x] Restored AI liquidity with three immediately populated buy/sell price levels and two market-buying liquidity providers per stock; preserved existing 0.5% quote steps. Signed-in UI shows three buy and three sell ladders, all eight stocks executed trades in the last ten minutes, nine rule tests and build passed.
 - [x] AI now uses bounded participation in market buys, two liquidity providers per stock, and smaller lots only when cash/holdings are below 50; all eight listed stocks traded, news-positive stock retained sells and traded 100 shares in the final tick, eight rule tests and build passed.
 
 - [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
-- [ ] Verify indicators through signed-in chart UI — requesting user's account could not be matched for test login; requires preview sign-in. Fewer than ten days of history intentionally shows no moving average.
+- [x] Verified the volume chart and 10-candle moving average through the signed-in chart UI, including hide/show controls; fewer than ten visible candles intentionally shows no moving-average value.
 - [x] Add supplied Google AdSense publisher script to the document head.
 - [x] User will configure advertising directly in Google AdSense; no manual ad unit requested. Publisher script does not guarantee bottom-only placement.
 - [x] Explain AdSense earnings accumulation, account verification, bank payment setup and monthly payout conditions using Google's guidance.
