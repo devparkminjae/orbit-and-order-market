@@ -3,7 +3,7 @@ export const AI_MAX_COUNT = 100;
 export const AI_INITIAL_CASH = 200000;
 export const AI_DEFAULT_COUNT = 20;
 export const AI_MIN_ORDER_QTY = 10;
-export const AI_MAX_ORDER_QTY = 1000;
+export const AI_MAX_ORDER_QTY = 300;
 export function aiOrderQuantity(cash: number, price: number, held: number, side: 'buy' | 'sell', requested: number) {
   const capacity = side === 'buy' && price > 0 ? Math.floor(cash / price) : Math.floor(held);
   const boundedRequest = Math.min(AI_MAX_ORDER_QTY, Math.max(AI_MIN_ORDER_QTY, Math.floor(requested)));
@@ -25,6 +25,11 @@ export const AI_CASH_OPTIONS = [AI_INITIAL_CASH, 5000, 10000] as const;
 export function aiProvidesLiquidity(botRank: number, stockRank: number, stockCount: number) {
   if (botRank < 1 || stockRank < 1 || stockCount < 1) return false;
   return (Math.floor((botRank - 1) / 2) % stockCount) + 1 === stockRank;
+}
+export function aiLiquidityAction(price: number, reference: number | null, botRank: number): 'buy' | 'sell' {
+  if (reference !== null && reference > 0 && price > reference * 1.005) return 'sell';
+  if (reference !== null && reference > 0 && price < reference * 0.995) return 'buy';
+  return botRank % 2 === 0 ? 'sell' : 'buy';
 }
 export function validAiCount(count: number) {
   return Number.isInteger(count) && count >= AI_MIN_COUNT && count <= AI_MAX_COUNT;
