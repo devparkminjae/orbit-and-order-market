@@ -1,6 +1,6 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Let AI cross the order book with marketable orders, including news-affected stocks, and diagnose inactive-stock trading; preserve matched-trade-only price changes and verify live execution.
+- [x] AI now uses bounded participation in market buys, two liquidity providers per stock, and smaller lots only when cash/holdings are below 50; all eight listed stocks traded, news-positive stock retained sells and traded 100 shares in the final tick, eight rule tests and build passed.
 
 - [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
 - [ ] Verify indicators through signed-in chart UI — requesting user's account could not be matched for test login; requires preview sign-in. Fewer than ten days of history intentionally shows no moving average.
