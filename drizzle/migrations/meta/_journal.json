@@ -85,6 +85,13 @@
       "when": 1794145237045,
       "tag": "0011_ai_market_execution_and_news_liquidity",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794145351298,
+      "tag": "0012_limit_ai_market_order_herding",
+      "breakpoints": true
     }
   ]
 }
