@@ -8,7 +8,7 @@ export function aiOrderQuantity(cash: number, price: number, held: number, side:
   return Math.max(0, Math.min(AI_ORDER_QTY, capacity));
 }
 export function aiQuoteStep(price: number) {
-  return Math.max(0.0001, Math.round(price * 0.02 * 10000) / 10000);
+  return Math.max(0.0001, Math.round(price * 0.005 * 10000) / 10000);
 }
 export const AI_LADDER_LEVELS = 3;
 export function aiLadderPrices(price: number, side: 'buy' | 'sell') {
