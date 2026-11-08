@@ -1,6 +1,6 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Fix stocks with no AI buy orders by assigning liquidity to solvent AIs; change AI initial/reset cash to $200,000, randomize each order between 10 and 1,000 shares, preserve 0.5% quote spacing, and verify all listed stocks plus administrator reset controls.
+- [x] Fixed missing stock buy orders with dedicated AI liquidity pairs and AI-only market counterparties; changed initial/reset cash to $200,000 and orders to random 10–1,000 shares while preserving 0.5% quote spacing. Reset all 100 AI accounts, verified every listed stock has buy orders after repeated successful ticks, 11 rule tests and build passed.
 - [x] Restored AI liquidity with three immediately populated buy/sell price levels and two market-buying liquidity providers per stock; preserved existing 0.5% quote steps. Signed-in UI shows three buy and three sell ladders, all eight stocks executed trades in the last ten minutes, nine rule tests and build passed.
 - [x] AI now uses bounded participation in market buys, two liquidity providers per stock, and smaller lots only when cash/holdings are below 50; all eight listed stocks traded, news-positive stock retained sells and traded 100 shares in the final tick, eight rule tests and build passed.
 
