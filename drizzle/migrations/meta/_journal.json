@@ -92,6 +92,13 @@
       "when": 1794145351298,
       "tag": "0012_limit_ai_market_order_herding",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794145773786,
+      "tag": "0013_restore_ai_price_ladders_and_volume",
+      "breakpoints": true
     }
   ]
 }

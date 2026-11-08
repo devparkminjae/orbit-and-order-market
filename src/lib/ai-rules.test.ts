@@ -20,6 +20,11 @@ it('AI sells fewer than 50 shares when that is all it has available', () => {
 it('AI quote steps scale with stock price', () => {
   expect(aiQuoteStep(1)).toBe(0.02); expect(aiQuoteStep(10)).toBe(0.2); expect(aiQuoteStep(100)).toBe(2);
 });
+it('AI immediately builds three buy and sell price levels', () => {
+  expect(AI_LADDER_LEVELS).toBe(3);
+  expect(aiLadderPrices(10, 'buy')).toEqual([9.8, 9.6, 9.4]);
+  expect(aiLadderPrices(10, 'sell')).toEqual([10.2, 10.4, 10.6]);
+});
 it('cash recovery includes exactly $5,000 and $10,000', () => {
   expect(AI_CASH_OPTIONS).toContain(5000); expect(AI_CASH_OPTIONS).toContain(10000);
 });
