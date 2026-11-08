@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS } from './ai-rules';
+import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS, aiProvidesLiquidity } from './ai-rules';
 it('administrator may choose 10 through 100 AI traders', () => {
   expect(validAiCount(10)).toBe(true); expect(validAiCount(100)).toBe(true);
   expect(validAiCount(9)).toBe(false); expect(validAiCount(101)).toBe(false); expect(validAiCount(10.5)).toBe(false);
@@ -30,6 +30,12 @@ it('AI immediately builds three buy and sell price levels', () => {
   expect(AI_LADDER_LEVELS).toBe(3);
   expect(aiLadderPrices(10, 'buy')).toEqual([9.95, 9.9, 9.85]);
   expect(aiLadderPrices(10, 'sell')).toEqual([10.05, 10.1, 10.15]);
+});
+it('every stock has a dedicated pair of liquidity AIs', () => {
+  expect(aiProvidesLiquidity(1, 1, 8)).toBe(true); expect(aiProvidesLiquidity(2, 1, 8)).toBe(true);
+  expect(aiProvidesLiquidity(3, 1, 8)).toBe(false); expect(aiProvidesLiquidity(3, 2, 8)).toBe(true);
+  expect(aiProvidesLiquidity(15, 8, 8)).toBe(true); expect(aiProvidesLiquidity(16, 8, 8)).toBe(true);
+  expect(aiProvidesLiquidity(17, 1, 8)).toBe(true);
 });
 it('cash recovery includes exactly $5,000 and $10,000', () => {
   expect(AI_CASH_OPTIONS).toContain(5000); expect(AI_CASH_OPTIONS).toContain(10000);

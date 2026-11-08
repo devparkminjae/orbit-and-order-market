@@ -22,6 +22,10 @@ export function aiLadderPrices(price: number, side: 'buy' | 'sell') {
   });
 }
 export const AI_CASH_OPTIONS = [AI_INITIAL_CASH, 5000, 10000] as const;
+export function aiProvidesLiquidity(botRank: number, stockRank: number, stockCount: number) {
+  if (botRank < 1 || stockRank < 1 || stockCount < 1) return false;
+  return (Math.floor((botRank - 1) / 2) % stockCount) + 1 === stockRank;
+}
 export function validAiCount(count: number) {
   return Number.isInteger(count) && count >= AI_MIN_COUNT && count <= AI_MAX_COUNT;
 }
