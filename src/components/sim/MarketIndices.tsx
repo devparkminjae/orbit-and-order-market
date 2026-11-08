@@ -71,7 +71,7 @@ function IndexChart({ stocks, currency }: { stocks: ComponentStock[]; currency: 
     },
   })) });
   const ready = results.every((r) => r.data);
-  const candles = useMemo(() => !ready ? [] : sumCandles(stocks.map((s, i) => buildCandles((results[i].data ?? []) as never, bucket, count, s.last_price))),
+  const candles = useMemo(() => !ready ? [] : sumCandles(stocks.map((s, i) => buildCandles((results[i]?.data ?? []) as never, bucket, count, s.last_price))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, ...results.map((r) => r.dataUpdatedAt), bucket, count, stocks]);
   return <div className="mt-3">
