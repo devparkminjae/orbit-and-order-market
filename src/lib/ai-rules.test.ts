@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_ORDER_QTY, aiOrderQuantity, aiQuoteStep } from './ai-rules';
+import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS } from './ai-rules';
 it('administrator may choose 10 through 100 AI traders', () => {
   expect(validAiCount(10)).toBe(true); expect(validAiCount(100)).toBe(true);
   expect(validAiCount(9)).toBe(false); expect(validAiCount(101)).toBe(false); expect(validAiCount(10.5)).toBe(false);
