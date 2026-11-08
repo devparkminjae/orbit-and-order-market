@@ -33,4 +33,17 @@ export function aiLiquidityAction(price: number, reference: number | null, botRa
 }
 export function validAiCount(count: number) {
   return Number.isInteger(count) && count >= AI_MIN_COUNT && count <= AI_MAX_COUNT;
+}export function aiReversionTarget(anchor: number | null, signal: 'positive' | 'negative' | 'neutral' | null) {
+  if (anchor === null || anchor <= 0) return null;
+  return signal === 'positive' ? anchor * 1.05 : signal === 'negative' ? anchor * 0.95 : anchor;
+}
+export function aiReversionSide(price: number, target: number | null): 'buy' | 'sell' | null {
+  if (target === null || target <= 0) return null;
+  if (price > target * 1.005) return 'sell';
+  if (price < target * 0.995) return 'buy';
+  return null;
+}
+export function aiReversionProbability(price: number, target: number | null) {
+  if (aiReversionSide(price, target) === null || target === null) return 0;
+  return Math.min(0.9, 0.2 + Math.abs(price / target - 1) * 10);
 }

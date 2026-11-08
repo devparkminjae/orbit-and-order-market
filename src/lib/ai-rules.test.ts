@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS, aiProvidesLiquidity, aiLiquidityAction } from './ai-rules';
+import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS, aiProvidesLiquidity, aiLiquidityAction, aiReversionSide, aiReversionProbability, aiReversionTarget } from './ai-rules';
 it('administrator may choose 10 through 100 AI traders', () => {
   expect(validAiCount(10)).toBe(true); expect(validAiCount(100)).toBe(true);
   expect(validAiCount(9)).toBe(false); expect(validAiCount(101)).toBe(false); expect(validAiCount(10.5)).toBe(false);
@@ -47,4 +47,18 @@ it('paired liquidity AIs take opposite sides near the average', () => {
 });
 it('cash recovery includes exactly $5,000 and $10,000', () => {
   expect(AI_CASH_OPTIONS).toContain(5000); expect(AI_CASH_OPTIONS).toContain(10000);
+});it('AI stops chasing rallies: above the 3-hour average they only sell', () => {
+  expect(aiReversionSide(3.28, 2.9)).toBe('sell');
+  expect(aiReversionSide(2.5, 2.9)).toBe('buy');
+  expect(aiReversionSide(2.9, 2.9)).toBe(null);
+});
+it('the further the price strays, the stronger the AI pushes back', () => {
+  expect(aiReversionProbability(10.1, 10)).toBeCloseTo(0.3);
+  expect(aiReversionProbability(10.5, 10)).toBeCloseTo(0.7);
+  expect(aiReversionProbability(13, 10)).toBe(0.9);
+});
+it('news shifts the AI fair price by 5%', () => {
+  expect(aiReversionTarget(10, 'positive')).toBeCloseTo(10.5);
+  expect(aiReversionTarget(10, 'negative')).toBeCloseTo(9.5);
+  expect(aiReversionTarget(10, null)).toBe(10);
 });

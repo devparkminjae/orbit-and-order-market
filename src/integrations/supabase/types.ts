@@ -483,6 +483,10 @@ export type Database = {
       }
       admin_ai_list: { Args: never; Returns: Json }
       admin_ai_status: { Args: never; Returns: Json }
+      admin_issue_more_shares: {
+        Args: { p_shares: number; p_stock: string }
+        Returns: number
+      }
       admin_issue_stock: {
         Args: {
           p_logo_path?: string
@@ -503,7 +507,23 @@ export type Database = {
         Args: { p_active: boolean; p_bot: string }
         Returns: undefined
       }
+      ai_fair_price: {
+        Args: { p_last: number; p_median: number }
+        Returns: number
+      }
       ai_quote_step: { Args: { p_price: number }; Returns: number }
+      ai_reversion_probability: {
+        Args: { p_price: number; p_target: number }
+        Returns: number
+      }
+      ai_reversion_side: {
+        Args: { p_price: number; p_target: number }
+        Returns: string
+      }
+      ai_reversion_target: {
+        Args: { p_anchor: number; p_signal: string }
+        Returns: number
+      }
       ai_status: { Args: never; Returns: Json }
       ai_trade_bias: {
         Args: {

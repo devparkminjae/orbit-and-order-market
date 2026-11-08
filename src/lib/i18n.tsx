@@ -28,6 +28,7 @@ const K = [
   "indices", "listIndex", "indexName", "chooseStocks", "viewOnly", "noIndices", "indexDone",
   "worldNews", "affectedStocks", "positiveNews", "negativeNews", "neutralNews", "sincePublication", "newsAnalyzing", "newsPublished", "newsExpires",
   "chartVolume", "ma10", "ma10Hide", "ma10Show",
+  "half", "all", "translate", "showOriginal", "issueMore", "issueMoreDone", "range10m",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -114,6 +115,18 @@ const chartRows: Record<Lang, string[]> = {
   nl: ["Volume (aandelen)", "10-candles gemiddelde", "Gemiddelde verbergen", "Gemiddelde tonen"], el: ["Όγκος (μετοχές)", "Μέσος 10 κεριών", "Απόκρυψη μέσου", "Εμφάνιση μέσου"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...chartRows[lang]);
+
+const extraRows: Record<Lang, string[]> = {
+  ko: ["50%", "모두", "번역", "원문 보기", "주식 추가 발행", "추가 발행 완료", "10분"],
+  en: ["50%", "All", "Translate", "Show original", "Issue more shares", "Additional shares issued", "10m"],
+  ja: ["50%", "全部", "翻訳", "原文を表示", "株式追加発行", "追加発行完了", "10分"],
+  zh: ["50%", "全部", "翻译", "显示原文", "增发股票", "增发完成", "10分钟"],
+  fr: ["50%", "Tout", "Traduire", "Voir l’original", "Émettre plus d’actions", "Actions émises", "10 min"],
+  ru: ["50%", "Все", "Перевести", "Оригинал", "Доп. эмиссия акций", "Акции выпущены", "10м"],
+  nl: ["50%", "Alles", "Vertalen", "Origineel tonen", "Extra aandelen uitgeven", "Extra aandelen uitgegeven", "10m"],
+  el: ["50%", "Όλα", "Μετάφραση", "Πρωτότυπο", "Έκδοση νέων μετοχών", "Οι μετοχές εκδόθηκαν", "10λ"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...extraRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

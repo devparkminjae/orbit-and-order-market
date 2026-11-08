@@ -1,5 +1,12 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Stop runaway one-way trends: AI reverts to 3-hour median price, market orders only within 3% of fair price; DWIMS 2-2 settled near its average, crashed 2-4/SISC recovered through trading. DWIMS 2-3 has no AI-held shares left, so it can't trade until players sell.
+- [x] Composite indices shown as 10-minute / 1-day candle charts (verified in UI)
+- [x] 50% and All buttons for buy and sell quantity (verified in UI)
+- [x] Profit/loss amount next to return % (verified in UI)
+- [x] News Translate / Show original button (verified English translation)
+- [ ] Admin additional share issuance for listed stocks — built; not executed in testing to avoid changing real share counts
+
 - [x] Moving average now uses the latest 10 visible candles with a working show/hide button; fully filled orders are batch-deleted after trade recording, with historical filled rows cleaned in batches. Verified signed-in chart toggling, three calculation tests, 447 new trades with zero retained filled orders, preserved open/partial reservations and trade history, and successful AI execution in 2.12 seconds.
 - [x] Added symmetric AI market buys/sells and 100-trade mean-reversion actions, reduced orders to 10–300 shares, and preserved 0.5% spacing. Three successful live ticks produced 304 AI-to-AI fills with both upward and downward executions; all new open orders were within the size range, 13 rule tests and build passed.
 - [x] Fixed missing stock buy orders with dedicated AI liquidity pairs and AI-only market counterparties; changed initial/reset cash to $200,000 and orders to random 10–1,000 shares while preserving 0.5% quote spacing. Reset all 100 AI accounts, verified every listed stock has buy orders after repeated successful ticks, 11 rule tests and build passed.

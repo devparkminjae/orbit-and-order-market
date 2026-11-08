@@ -141,6 +141,34 @@
       "when": 1794147344188,
       "tag": "0019_batch_filled_order_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794147727139,
+      "tag": "0020_anchor_ai_mean_reversion",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794147908557,
+      "tag": "0021_ai_market_price_protection",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794148080978,
+      "tag": "0022_ai_reversion_keeps_both_ladders",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794148141024,
+      "tag": "0023_admin_additional_share_issuance",
+      "breakpoints": true
     }
   ]
 }
