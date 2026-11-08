@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Let AI cross the order book with marketable orders, including news-affected stocks, and diagnose inactive-stock trading; preserve matched-trade-only price changes and verify live execution.
+
 - [x] Add lower traded-share volume histogram and true 10-day daily-close moving average; three calculation tests and build passed.
 - [ ] Verify indicators through signed-in chart UI — requesting user's account could not be matched for test login; requires preview sign-in. Fewer than ten days of history intentionally shows no moving average.
 - [x] Add supplied Google AdSense publisher script to the document head.
