@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_ORDER_QTY, aiQuoteStep } from './ai-rules';
+import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_ORDER_QTY, aiOrderQuantity, aiQuoteStep } from './ai-rules';
 it('administrator may choose 10 through 100 AI traders', () => {
   expect(validAiCount(10)).toBe(true); expect(validAiCount(100)).toBe(true);
   expect(validAiCount(9)).toBe(false); expect(validAiCount(101)).toBe(false); expect(validAiCount(10.5)).toBe(false);
@@ -7,6 +7,16 @@ it('administrator may choose 10 through 100 AI traders', () => {
 it('each AI starts with $50,000', () => { expect(AI_INITIAL_CASH).toBe(50000); });
 it('requested population is 20', () => { expect(AI_DEFAULT_COUNT).toBe(20); });
 it('AI orders contain 50 shares', () => { expect(AI_ORDER_QTY).toBe(50); });
+it('AI buys fewer than 50 shares only when cash cannot cover a full lot', () => {
+  expect(aiOrderQuantity(50000, 10, 0, 'buy')).toBe(50);
+  expect(aiOrderQuantity(50000, 32300, 0, 'buy')).toBe(1);
+  expect(aiOrderQuantity(100, 32300, 0, 'buy')).toBe(0);
+});
+it('AI sells fewer than 50 shares when that is all it has available', () => {
+  expect(aiOrderQuantity(0, 10, 50, 'sell')).toBe(50);
+  expect(aiOrderQuantity(0, 10, 19, 'sell')).toBe(19);
+  expect(aiOrderQuantity(0, 10, 0, 'sell')).toBe(0);
+});
 it('AI quote steps scale with stock price', () => {
   expect(aiQuoteStep(1)).toBe(0.02); expect(aiQuoteStep(10)).toBe(0.2); expect(aiQuoteStep(100)).toBe(2);
 });
