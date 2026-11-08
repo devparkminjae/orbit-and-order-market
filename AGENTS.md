@@ -24,7 +24,6 @@
 - AI population changes preserve inactive accounts and their holdings; bulk reservation cleanup uses set-based SQL to avoid timeouts, cash resets cancel only buy reservations, and disabling returns both cash and shares. Administrator RPCs serialize with bot_tick through the sim_meta row lock.
 - AI wealth includes available cash, reserved buy cash, and all shares including sell reservations; per-AI administration is authorized in PostgreSQL RPCs to prevent forged balances.
 - AI quotes use a shared PostgreSQL price-scaled step and fixed lot rule, bounded open orders and expiry; numeric arithmetic avoids swallowed quoting errors.
-- AI trade direction is calculated in PostgreSQL from the previous trade and a bounded recent-price mean; active news overrides direction, while normal sell limits respect recorded acquisition cost and all execution uses existing order RPCs.
 - UI strings live in src/lib/i18n.tsx as per-language rows aligned to one key list.
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
 - Authorization uses protected public.user_roles; signup metadata never grants roles, to prevent name-based privilege escalation.

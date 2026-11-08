@@ -78,13 +78,6 @@
       "when": 1793668210929,
       "tag": "0010_world_news_stock_sentiment",
       "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1794018511073,
-      "tag": "0011_ai_profit_strategy_half_percent",
-      "breakpoints": true
     }
   ]
 }
