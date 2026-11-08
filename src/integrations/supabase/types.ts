@@ -483,6 +483,10 @@ export type Database = {
       }
       admin_ai_list: { Args: never; Returns: Json }
       admin_ai_status: { Args: never; Returns: Json }
+      admin_issue_more_shares: {
+        Args: { p_shares: number; p_stock: string }
+        Returns: number
+      }
       admin_issue_stock: {
         Args: {
           p_logo_path?: string
