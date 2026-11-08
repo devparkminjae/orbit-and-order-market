@@ -505,6 +505,15 @@ export type Database = {
       }
       ai_quote_step: { Args: { p_price: number }; Returns: number }
       ai_status: { Args: never; Returns: Json }
+      ai_trade_bias: {
+        Args: {
+          p_previous: number
+          p_price: number
+          p_reference: number
+          p_signal: string
+        }
+        Returns: string
+      }
       bot_tick: { Args: never; Returns: undefined }
       cancel_order: { Args: { p_order: string }; Returns: undefined }
       candles: {
