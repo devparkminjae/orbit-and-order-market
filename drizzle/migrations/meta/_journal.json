@@ -127,6 +127,13 @@
       "when": 1794146976327,
       "tag": "0017_remove_fully_filled_orders_after_trade",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794147175853,
+      "tag": "0018_index_filled_order_cleanup",
+      "breakpoints": true
     }
   ]
 }
