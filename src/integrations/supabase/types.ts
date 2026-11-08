@@ -504,6 +504,18 @@ export type Database = {
         Returns: undefined
       }
       ai_quote_step: { Args: { p_price: number }; Returns: number }
+      ai_reversion_probability: {
+        Args: { p_price: number; p_target: number }
+        Returns: number
+      }
+      ai_reversion_side: {
+        Args: { p_price: number; p_target: number }
+        Returns: string
+      }
+      ai_reversion_target: {
+        Args: { p_anchor: number; p_signal: string }
+        Returns: number
+      }
       ai_status: { Args: never; Returns: Json }
       ai_trade_bias: {
         Args: {
