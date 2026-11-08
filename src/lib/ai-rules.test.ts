@@ -1,21 +1,27 @@
 import { expect, it } from 'vitest';
-import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS } from './ai-rules';
+import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS, aiProvidesLiquidity } from './ai-rules';
 it('administrator may choose 10 through 100 AI traders', () => {
   expect(validAiCount(10)).toBe(true); expect(validAiCount(100)).toBe(true);
   expect(validAiCount(9)).toBe(false); expect(validAiCount(101)).toBe(false); expect(validAiCount(10.5)).toBe(false);
 });
-it('each AI starts with $50,000', () => { expect(AI_INITIAL_CASH).toBe(50000); });
+it('each AI starts and resets with $200,000', () => { expect(AI_INITIAL_CASH).toBe(200000); });
 it('requested population is 20', () => { expect(AI_DEFAULT_COUNT).toBe(20); });
-it('AI orders contain 50 shares', () => { expect(AI_ORDER_QTY).toBe(50); });
-it('AI buys fewer than 50 shares only when cash cannot cover a full lot', () => {
-  expect(aiOrderQuantity(50000, 10, 0, 'buy')).toBe(50);
-  expect(aiOrderQuantity(50000, 32300, 0, 'buy')).toBe(1);
-  expect(aiOrderQuantity(100, 32300, 0, 'buy')).toBe(0);
+it('AI orders range from 10 through 1,000 shares', () => {
+  expect(AI_MIN_ORDER_QTY).toBe(10); expect(AI_MAX_ORDER_QTY).toBe(1000);
+  expect(aiOrderQuantity(200000, 10, 0, 'buy', 10)).toBe(10);
+  expect(aiOrderQuantity(200000, 10, 0, 'buy', 500)).toBe(500);
+  expect(aiOrderQuantity(200000, 10, 0, 'buy', 1000)).toBe(1000);
 });
-it('AI sells fewer than 50 shares when that is all it has available', () => {
-  expect(aiOrderQuantity(0, 10, 50, 'sell')).toBe(50);
-  expect(aiOrderQuantity(0, 10, 19, 'sell')).toBe(19);
-  expect(aiOrderQuantity(0, 10, 0, 'sell')).toBe(0);
+it('AI never buys more than 1,000 shares in one order', () => {
+  expect(aiOrderQuantity(200000, 10, 0, 'buy', 5000)).toBe(1000);
+});
+it('AI skips a buy when fewer than 10 shares are affordable', () => {
+  expect(aiOrderQuantity(90, 10, 0, 'buy', 500)).toBe(0);
+  expect(aiOrderQuantity(100, 10, 0, 'buy', 500)).toBe(10);
+});
+it('AI skips a sale when fewer than 10 shares are available', () => {
+  expect(aiOrderQuantity(0, 10, 9, 'sell', 500)).toBe(0);
+  expect(aiOrderQuantity(0, 10, 19, 'sell', 500)).toBe(19);
 });
 it('AI quote steps scale with stock price', () => {
   expect(aiQuoteStep(1)).toBe(0.005); expect(aiQuoteStep(10)).toBe(0.05); expect(aiQuoteStep(100)).toBe(0.5);
@@ -24,6 +30,12 @@ it('AI immediately builds three buy and sell price levels', () => {
   expect(AI_LADDER_LEVELS).toBe(3);
   expect(aiLadderPrices(10, 'buy')).toEqual([9.95, 9.9, 9.85]);
   expect(aiLadderPrices(10, 'sell')).toEqual([10.05, 10.1, 10.15]);
+});
+it('every stock has a dedicated pair of liquidity AIs', () => {
+  expect(aiProvidesLiquidity(1, 1, 8)).toBe(true); expect(aiProvidesLiquidity(2, 1, 8)).toBe(true);
+  expect(aiProvidesLiquidity(3, 1, 8)).toBe(false); expect(aiProvidesLiquidity(3, 2, 8)).toBe(true);
+  expect(aiProvidesLiquidity(15, 8, 8)).toBe(true); expect(aiProvidesLiquidity(16, 8, 8)).toBe(true);
+  expect(aiProvidesLiquidity(17, 1, 8)).toBe(true);
 });
 it('cash recovery includes exactly $5,000 and $10,000', () => {
   expect(AI_CASH_OPTIONS).toContain(5000); expect(AI_CASH_OPTIONS).toContain(10000);
