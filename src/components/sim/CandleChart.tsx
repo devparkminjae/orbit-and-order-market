@@ -1,13 +1,18 @@
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { averageAt } from "@/lib/chart-indicators";
+import { averageAt, tenCandleMovingAverage } from "@/lib/chart-indicators";
 import { fmtNum } from "@/lib/money";
+import { Button } from "@/components/ui/button";
 export type Candle = { t: number; o: number; h: number; l: number; c: number; v: number };
 
-export function CandleChart({ candles, format, averages = new Map<number, number>() }: { candles: Candle[]; format: (n: number) => string; averages?: Map<number, number> }) {
+export function CandleChart({ candles, format }: { candles: Candle[]; format: (n: number) => string }) {
   const t = useT();
+  const [showAverage, setShowAverage] = useState(true);
   const W = 900, H = 340, PAD_R = 80, PAD_B = 24, PAD_T = 12;
   if (!candles.length) return <div className="flex h-[340px] items-center justify-center text-muted-foreground">—</div>;
-  const ma = candles.map((c) => averageAt(c.t, averages));
+  const averages = tenCandleMovingAverage(candles);
+  const ma = candles.map((c) => showAverage ? averageAt(c.t, averages) : undefined);
   const validMa = ma.filter((value): value is number => value !== undefined);
   const hi = Math.max(...candles.map((c) => c.h), ...validMa);
   const lo = Math.min(...candles.map((c) => c.l), ...validMa);
@@ -24,7 +29,11 @@ export function CandleChart({ candles, format, averages = new Map<number, number
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-primary">
         <span className="h-0.5 w-5 bg-primary" />{t("ma10")}
-        <span className="num">{validMa.length ? format(validMa[validMa.length - 1] ?? 0) : "—"}</span>
+        <span className="num">{showAverage && validMa.length ? format(validMa[validMa.length - 1] ?? 0) : "—"}</span>
+        <Button type="button" size="sm" variant="ghost" className="ml-auto" aria-pressed={showAverage} onClick={() => setShowAverage((visible) => !visible)}>
+          {showAverage ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          {t(showAverage ? "ma10Hide" : "ma10Show")}
+        </Button>
       </div>
     <svg viewBox={`0 0 ${W} ${H}`} className="h-[340px] w-full" preserveAspectRatio="none">
       {ticks.map((p) => (
@@ -46,7 +55,7 @@ export function CandleChart({ candles, format, averages = new Map<number, number
           </g>
         );
       })}
-      <path d={averagePath} fill="none" className="stroke-primary" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      {showAverage && <path d={averagePath} fill="none" className="stroke-primary" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
       <line x1={0} x2={W - PAD_R} y1={y(last)} y2={y(last)} className="stroke-primary" strokeDasharray="3 4" strokeWidth={1} />
       <rect x={W - PAD_R} y={y(last) - 9} width={PAD_R} height={18} className="fill-primary" rx={2} />
       <text x={W - PAD_R + 6} y={y(last) + 4} className="num fill-primary-foreground" fontSize={11} fontWeight={600}>{format(last)}</text>
