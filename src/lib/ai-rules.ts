@@ -1,11 +1,14 @@
 export const AI_MIN_COUNT = 10;
 export const AI_MAX_COUNT = 100;
-export const AI_INITIAL_CASH = 50000;
+export const AI_INITIAL_CASH = 200000;
 export const AI_DEFAULT_COUNT = 20;
-export const AI_ORDER_QTY = 50;
-export function aiOrderQuantity(cash: number, price: number, held: number, side: 'buy' | 'sell') {
+export const AI_MIN_ORDER_QTY = 10;
+export const AI_MAX_ORDER_QTY = 1000;
+export function aiOrderQuantity(cash: number, price: number, held: number, side: 'buy' | 'sell', requested: number) {
   const capacity = side === 'buy' && price > 0 ? Math.floor(cash / price) : Math.floor(held);
-  return Math.max(0, Math.min(AI_ORDER_QTY, capacity));
+  const boundedRequest = Math.min(AI_MAX_ORDER_QTY, Math.max(AI_MIN_ORDER_QTY, Math.floor(requested)));
+  const quantity = Math.min(boundedRequest, capacity);
+  return quantity >= AI_MIN_ORDER_QTY ? quantity : 0;
 }
 export function aiQuoteStep(price: number) {
   return Math.max(0.0001, Math.round(price * 0.005 * 10000) / 10000);

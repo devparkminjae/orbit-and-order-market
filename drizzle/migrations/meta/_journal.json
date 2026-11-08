@@ -99,6 +99,13 @@
       "when": 1794145773786,
       "tag": "0013_restore_ai_price_ladders_and_volume",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794146117077,
+      "tag": "0014_expand_ai_capital_and_order_sizes",
+      "breakpoints": true
     }
   ]
 }

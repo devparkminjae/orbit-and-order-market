@@ -30,7 +30,7 @@ export function AiControls({ onDone }: { onDone: () => void }) {
     } catch { toast.error(t('actionFailed')); } finally {setBusy(false);}
   }
   async function individual(bot:AiAccount,reset:boolean) {
-    if(reset&&!window.confirm(`${bot.username}: ${t('aiConfirm')} $50,000`)) return;
+    if(reset&&!window.confirm(`${bot.username}: ${t('aiConfirm')} $${AI_INITIAL_CASH.toLocaleString()}`)) return;
     setBusy(true);
     try {
       const result=reset?await supabase.rpc('admin_reset_one_ai',{p_bot:bot.id}):await supabase.rpc('admin_toggle_ai',{p_bot:bot.id,p_active:!bot.bot_active});
@@ -43,7 +43,7 @@ export function AiControls({ onDone }: { onDone: () => void }) {
     <Button variant="outline" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}><Bot className="size-4" />AI · {t('totalValue')}</Button>
     <div className="text-sm text-muted-foreground">{t('aiCount')}: <span className="num text-foreground">{status.data?.active_count ?? '…'}</span> · {t('cash')}: <span className="num">${Number(status.data?.cash??0).toLocaleString()}</span></div>
     <div className="flex flex-wrap items-center gap-2"><label htmlFor="ai-count" className="text-sm">{t('aiCount')} (10–100)</label><Input id="ai-count" type="number" min={10} max={100} step={1} value={count} onChange={e=>setCount(e.target.value)} className="w-24" /><Button disabled={busy||!validAiCount(Number(count))} onClick={()=>action()}>{t('aiApply')}</Button></div>
-    <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={()=>action(AI_INITIAL_CASH)}><RotateCcw className="size-4" />{t('aiReset')} ($50,000)</Button>{[5000,10000].map(value=><Button key={value} variant="secondary" disabled={busy} onClick={()=>action(value)}>${value.toLocaleString()} {t('aiRestore')}</Button>)}</div>
+    <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={()=>action(AI_INITIAL_CASH)}><RotateCcw className="size-4" />{t('aiReset')} (${AI_INITIAL_CASH.toLocaleString()})</Button>{[5000,10000].map(value=><Button key={value} variant="secondary" disabled={busy} onClick={()=>action(value)}>${value.toLocaleString()} {t('aiRestore')}</Button>)}</div>
     <p className="text-xs text-muted-foreground">{t('aiPreserve')}</p>
     {expanded&&<div className="max-h-96 overflow-auto divide-y rounded-md border">
       {bots.isError?<p className="p-3 text-destructive">{t('actionFailed')}</p>:bots.isPending?<p className="p-3">{t('loading')}</p>:bots.data?.map((bot,index)=><div key={bot.id} className="flex flex-wrap items-center gap-3 p-3">
