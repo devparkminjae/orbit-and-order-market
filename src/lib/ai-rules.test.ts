@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS, aiProvidesLiquidity, aiLiquidityAction, aiReversionSide, aiReversionProbability, aiReversionTarget } from './ai-rules';
+import { validAiCount, AI_CASH_OPTIONS, AI_INITIAL_CASH, AI_DEFAULT_COUNT, AI_MIN_ORDER_QTY, AI_MAX_ORDER_QTY, aiOrderQuantity, aiQuoteStep, aiLadderPrices, AI_LADDER_LEVELS, aiProvidesLiquidity, aiLiquidityAction, aiReversionSide, aiReversionProbability, aiReversionTarget, aiHourlyAnchor } from './ai-rules';
 it('administrator may choose 10 through 100 AI traders', () => {
   expect(validAiCount(10)).toBe(true); expect(validAiCount(100)).toBe(true);
   expect(validAiCount(9)).toBe(false); expect(validAiCount(101)).toBe(false); expect(validAiCount(10.5)).toBe(false);
@@ -61,4 +61,17 @@ it('news shifts the AI fair price by 5%', () => {
   expect(aiReversionTarget(10, 'positive')).toBeCloseTo(10.5);
   expect(aiReversionTarget(10, 'negative')).toBeCloseTo(9.5);
   expect(aiReversionTarget(10, null)).toBe(10);
+});
+it('bad news never drags the AI fair price more than 5% below the publication price', () => {
+  expect(aiReversionTarget(87.32, 'negative', 84.31)).toBeCloseTo(82.95);
+  expect(aiReversionTarget(82, 'negative', 84.31)).toBeCloseTo(80.09);
+  expect(aiReversionTarget(64, 'negative', 84.31)).toBe(64);
+});
+it('old good news does not pull a stock that already rallied back down', () => {
+  expect(aiReversionTarget(4.46, 'positive', 1.98)).toBe(4.46);
+  expect(aiReversionTarget(100, 'positive', 100)).toBeCloseTo(105);
+});
+it('AI fair price uses many hourly candles, not one', () => {
+  expect(aiHourlyAnchor([90, 88, 85, 80, 70, 64])).toBe(82.5);
+  expect(aiHourlyAnchor([90, 64])).toBe(null);
 });
