@@ -42,4 +42,5 @@
 - [ ] Phase 3: space industry (globe, rockets 70% success, satellites earning per minute incl. offline time)
 - [ ] Phase 4: Pro (₩3,000/mo: 5% daily dividend, x2/x3 leverage) and Pro+ (₩15,000/mo: 10% dividend, x5/x10, inverse ETF, liquidation) — needs real payments
 
-- [ ] AI 되돌림 기준을 한 봉이 아닌 여러 봉(최근 24시간 시간봉 종가 중앙값)으로
+- [x] AI 되돌림 기준을 한 봉이 아닌 여러 봉(최근 24시간 시간봉 종가 중앙값)으로
+- [x] 악재 뉴스가 5일간 매번 -5%씩 누적되던 DWIMS 2-5 연속 하락 수정

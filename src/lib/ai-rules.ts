@@ -33,10 +33,18 @@ export function aiLiquidityAction(price: number, reference: number | null, botRa
 }
 export function validAiCount(count: number) {
   return Number.isInteger(count) && count >= AI_MIN_COUNT && count <= AI_MAX_COUNT;
-}export function aiReversionTarget(anchor: number | null, signal: 'positive' | 'negative' | 'neutral' | null, publicationPrice: number | null = null) {
-  // News moves the fair price once, from the price at publication; never from the rolling average (that compounds).
-  if ((signal === 'positive' || signal === 'negative') && publicationPrice !== null && publicationPrice > 0) anchor = publicationPrice;
+}export function aiHourlyAnchor(hourlyCloses: number[]) {
+  // Fair price = median of the last 24 hourly candle closes (needs 3+ candles), so one candle's move never resets it.
+  const closes = hourlyCloses.filter((p) => p > 0).sort((a, b) => a - b);
+  if (closes.length < 3) return null;
+  const mid = Math.floor(closes.length / 2);
+  return closes.length % 2 ? closes[mid] : (closes[mid - 1] + closes[mid]) / 2;
+}
+export function aiReversionTarget(anchor: number | null, signal: 'positive' | 'negative' | 'neutral' | null, publicationPrice: number | null = null) {
   if (anchor === null || anchor <= 0) return null;
+  // News shifts the fair price at most 5% past its publication price, so it never compounds day after day.
+  if (signal === 'positive' && publicationPrice !== null && publicationPrice > 0) return Math.min(anchor * 1.05, Math.max(publicationPrice * 1.05, anchor));
+  if (signal === 'negative' && publicationPrice !== null && publicationPrice > 0) return Math.max(anchor * 0.95, Math.min(publicationPrice * 0.95, anchor));
   return signal === 'positive' ? anchor * 1.05 : signal === 'negative' ? anchor * 0.95 : anchor;
 }
 export function aiReversionSide(price: number, target: number | null): 'buy' | 'sell' | null {
