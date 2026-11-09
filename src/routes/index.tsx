@@ -9,6 +9,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { detectCountry } from "@/lib/country.functions";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { view?: "trade" | "market"; sort?: "value" | "volume" | "rising" | "market"; stock?: string | undefined } => ({
+    view: search['view'] === "market" ? "market" : "trade",
+    sort: search['sort'] === "volume" || search['sort'] === "rising" || search['sort'] === "market" ? search['sort'] : "value",
+    stock: typeof search['stock'] === "string" ? search['stock'] : undefined,
+  }),
   staticData: { sitemap: true },
   head: () => ({
     meta: [
@@ -26,6 +31,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const search = Route.useSearch();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [account, setAccount] = useState<Account | null>(null);
 
@@ -81,7 +87,7 @@ function Index() {
 
   return (
     <LangContext.Provider value={account.language as Lang}>
-      <TradeApp account={account} refreshAccount={refreshAccount} />
+      <TradeApp account={account} refreshAccount={refreshAccount} view={search.view ?? "trade"} marketSort={search.sort ?? "value"} selectedStock={search.stock} />
     </LangContext.Provider>
   );
 }

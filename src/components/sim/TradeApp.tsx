@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ import { WealthRankings } from "./WealthRankings";
 import { MarketIndices } from "./MarketIndices";
 import { quickQuantity, positionProfit } from "@/lib/order-rules";
 import { WorldNewsButton, WorldNewsFeed, WorldNewsPublisher } from "./WorldNews";
+import { EconomicMarket } from "./EconomicMarket";
+import type { MarketSort } from "@/lib/market-rules";
 
 export type Account = {
   id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
@@ -24,7 +27,7 @@ type Stock = { id: string; symbol: string; name: string; logo_url: string | null
 
 const MARKET_LABEL: Record<string, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
 
-export function TradeApp({ account, refreshAccount }: { account: Account; refreshAccount: () => void }) {
+export function TradeApp({ account, refreshAccount, view, marketSort, selectedStock }: { account: Account; refreshAccount: () => void; view: "trade" | "market"; marketSort: MarketSort; selectedStock?: string | undefined }) {
   const t = useT();
   const qc = useQueryClient();
   const cur = account.currency as Currency;
@@ -32,7 +35,6 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
   const [stockId, setStockId] = useState<string | null>(null);
   const [tab, setTab] = useState<"chart" | "book" | "news" | "info" | "admin">("chart");
   const [range, setRange] = useState<"3h" | "1d">("3h");
-  const [marketOpen, setMarketOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
   const [search, setSearch] = useState("");
   const aiStatus = useQuery({ queryKey: ["aiStatus"], refetchInterval: 5000, queryFn: async () => {
@@ -58,7 +60,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     },
   });
   const listed = (stocks.data ?? []).filter((s) => !s.delisted || account.is_admin);
-  const stock = listed.find((s) => s.id === stockId) ?? listed[0];
+  const stock = listed.find((s) => s.id === (selectedStock ?? stockId)) ?? listed[0];
   const sid = stock?.id;
 
   const bucket = range === "3h" ? 360 : 86400;
@@ -121,9 +123,6 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
     refreshAccount();
   }
 
-  const filtered = listed.filter((s) => (s.name + s.symbol).toLowerCase().includes(search.toLowerCase()));
-  const grouped = filtered.reduce<Record<string, Stock[]>>((acc, s) => ((acc[s.market] ??= []).push(s), acc), {});
-
   if (!stock) return <div className="p-10 text-muted-foreground">{t("loading")}</div>;
 
   return (
@@ -134,16 +133,11 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
           ★ {account.is_admin ? "PRO+ (Admin)" : t("pro")}
         </Button>
         <div className="num mx-2 hidden text-sm font-bold tracking-widest text-primary sm:block">SISC</div>
-        <Button variant="secondary" size="sm" onClick={() => setMarketOpen(true)}>🌐 {t("market")}</Button>
+        <Button asChild variant={view === "market" ? "default" : "secondary"} size="sm"><Link to="/" search={{ view: "market", sort: marketSort }}>🌐 {t("market")}</Link></Button>
         <WealthRankings currency={cur} userId={account.id} />
         <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={account.is_admin} />
         <WorldNewsButton />
-        <Input
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setMarketOpen(true); }}
-          placeholder={t("searchPh")}
-          className="h-8 w-44"
-        />
+        <Button asChild variant="ghost" size="sm"><Link to="/" search={{ view: "market", sort: marketSort }}>{t("search")}</Link></Button>
         <div className="ml-auto flex items-center gap-2">
           <CompanyPanel account={account} onDone={refreshAll} onListed={(id) => { setStockId(id); setTab("chart"); refreshAll(); }} />
           <span className="num text-sm text-muted-foreground">{t("cash")} <b className="text-foreground">{money(account.cash)}</b></span>
@@ -166,6 +160,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
         <span className="flex items-center gap-1 text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-up" />{t("aiTraders")} ×{aiStatus.data?.active_count ?? "…"}</span>
       </div>
 
+      {view === "market" ? <EconomicMarket stocks={listed} sort={marketSort} search={search} onSearch={setSearch} onSelect={(id) => { setStockId(id); setTab("chart"); setSearch(""); }} money={money} /> : <>
       {/* Stock header */}
       <section className="flex flex-wrap items-end gap-4 py-5">
         <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-card text-sm font-bold text-primary">
@@ -266,27 +261,7 @@ export function TradeApp({ account, refreshAccount }: { account: Account; refres
         })() : <p className="text-sm text-muted-foreground">{t("noPosition")}</p>}
       </section>
 
-      {/* Market dialog */}
-      <Dialog open={marketOpen} onOpenChange={setMarketOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>🌐 {t("market")}</DialogTitle></DialogHeader>
-          <Input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("searchPh")} />
-          <div className="max-h-96 space-y-4 overflow-y-auto">
-            {Object.entries(grouped).map(([m, list]) => (
-              <div key={m}>
-                <div className="mb-1 text-xs font-semibold tracking-wider text-primary">{MARKET_LABEL[m] ?? `${m} Major`}</div>
-                {list.map((s) => (
-                  <button key={s.id} onClick={() => { setStockId(s.id); setMarketOpen(false); setSearch(""); }}
-                    className="flex w-full items-center justify-between rounded px-2 py-2 text-left hover:bg-accent">
-                    <span className="flex min-w-0 items-center gap-2 font-semibold">{s.logo_url && <img src={s.logo_url} alt="" className="size-7 rounded object-cover" />}<span className="break-all">{s.name} <span className="num text-xs text-muted-foreground">{s.symbol.slice(0, 9)}</span></span></span>
-                    <span className="num">{money(s.last_price)}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
+      </>}
 
       {/* Plans dialog */}
       <Dialog open={plansOpen} onOpenChange={setPlansOpen}>
