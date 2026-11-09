@@ -551,6 +551,15 @@ export type Database = {
         Args: { p_name: string; p_stocks: string[] }
         Returns: string
       }
+      economic_market_metrics: {
+        Args: never
+        Returns: {
+          change_pct: number
+          stock_id: string
+          trading_value: number
+          volume: number
+        }[]
+      }
       found_company: {
         Args: { p_logo_path?: string; p_name: string }
         Returns: string

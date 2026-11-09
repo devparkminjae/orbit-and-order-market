@@ -190,6 +190,13 @@
       "when": 1794208183004,
       "tag": "0026_ai_anchor_hourly_candles_bounded_news",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794208450940,
+      "tag": "0027_economic_market_six_minute_metrics",
+      "breakpoints": true
     }
   ]
 }
