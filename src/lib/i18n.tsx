@@ -30,6 +30,7 @@ const K = [
   "chartVolume", "ma10", "ma10Hide", "ma10Show",
   "half", "all", "translate", "showOriginal", "issueMore", "issueMoreDone", "range10m",
   "highestValue", "highestVolume", "fastRising", "marketGroup", "recent6m", "tradingValue", "retry",
+  "dailyChange", "marketShare", "clearSelection",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -140,6 +141,18 @@ const marketRows: Record<Lang, string[]> = {
   el: ["Υψηλότερος τζίρος", "Υψηλότερος όγκος", "Μεγαλύτερη άνοδος", "Αγορά", "Τελευταία 6 λεπτά", "Τζίρος", "Επανάληψη"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...marketRows[lang]);
+
+const treemapRows: Record<Lang, string[]> = {
+  ko: ["1일 등락률", "시장 점유율", "선택 해제"],
+  en: ["24h change", "Market share", "Clear selection"],
+  ja: ["1日の騰落率", "市場占有率", "選択解除"],
+  zh: ["24小时涨跌幅", "市场占比", "取消选择"],
+  fr: ["Variation sur 24 h", "Part de marché", "Tout désélectionner"],
+  ru: ["Изменение за 24ч", "Доля рынка", "Снять выбор"],
+  nl: ["24u verandering", "Marktaandeel", "Selectie wissen"],
+  el: ["Μεταβολή 24ω", "Μερίδιο αγοράς", "Εκκαθάριση επιλογής"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...treemapRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

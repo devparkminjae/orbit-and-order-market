@@ -197,6 +197,13 @@
       "when": 1794208450940,
       "tag": "0027_economic_market_six_minute_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794208760285,
+      "tag": "0028_economic_market_daily_changes",
+      "breakpoints": true
     }
   ]
 }

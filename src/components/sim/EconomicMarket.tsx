@@ -7,8 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { fmtNum } from "@/lib/money";
 import { sortMarketStocks, type MarketSort, type MarketMetric } from "@/lib/market-rules";
+import { MarketTreemap } from "./MarketTreemap";
 
-type StockRow = { id: string; name: string; symbol: string; market: string; logo_url: string | null; last_price: number; delisted: boolean };
+type StockRow = { id: string; name: string; symbol: string; market: string; logo_url: string | null; last_price: number; total_shares: number; delisted: boolean };
 const marketLabel: Record<string, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
 
 export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money }: {
@@ -23,14 +24,14 @@ export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money
       return (data ?? []).map(row => ({ stock_id: row.stock_id, trading_value: Number(row.trading_value), volume: Number(row.volume), change_pct: Number(row.change_pct) }));
     },
   });
-  const rows = sortMarketStocks(stocks.filter(s => !s.delisted && (s.name + s.symbol).toLowerCase().includes(search.toLowerCase())), metrics.data ?? [], sort);
+  const rows = sortMarketStocks(stocks.filter(s => !s.delisted && (sort === "market" || (s.name + s.symbol).toLowerCase().includes(search.toLowerCase()))), metrics.data ?? [], sort);
   const byId = new Map((metrics.data ?? []).map(row => [row.stock_id, row]));
   return (
     <section className="py-5" aria-labelledby="economic-market-title">
       <div className="mb-5 flex items-center gap-3">
         <Button asChild size="icon" variant="ghost" title={t("chart")}><Link to="/" search={{ view: "trade" }} aria-label={t("chart")}><ArrowLeft /></Link></Button>
         <h1 id="economic-market-title" className="text-2xl font-bold">{t("market")}</h1>
-        <span className="ml-auto num text-xs text-muted-foreground">{t("recent6m")}</span>
+        <span className="ml-auto num text-xs text-muted-foreground">{t(sort === "value" || sort === "volume" ? "recent6m" : "dailyChange")}</span>
       </div>
       <nav className="flex flex-wrap gap-2 border-b pb-3" aria-label={t("market")}>
         {(["value", "volume", "rising", "market"] as const).map(mode => (
@@ -39,20 +40,19 @@ export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money
           </Button>
         ))}
       </nav>
-      <Input className="my-4 max-w-md" value={search} onChange={event => onSearch(event.target.value)} placeholder={t("searchPh")} aria-label={t("search")} />
+      {sort !== "market" && <Input className="my-4 max-w-md" value={search} onChange={event => onSearch(event.target.value)} placeholder={t("searchPh")} aria-label={t("search")} />}
       {metrics.isError ? <div role="alert" className="flex items-center gap-3 py-6 text-sm text-destructive">{t("actionFailed")}<Button variant="outline" size="sm" onClick={() => metrics.refetch()}>{t("retry")}</Button></div> : metrics.isPending ? <p className="py-6 text-muted-foreground">{t("loading")}</p> : rows.length === 0 ? <p className="py-6 text-muted-foreground">{t("empty")}</p> : (
-        <div>
+        sort === "market" ? <MarketTreemap stocks={stocks.filter(s => !s.delisted)} metrics={metrics.data ?? []} onSelect={onSelect} /> : <div>
           {rows.map((stock, i) => {
             const metric = byId.get(stock.id);
             const change = metric?.change_pct ?? 0;
             return <div key={stock.id}>
-              {sort === "market" && (i === 0 || rows[i - 1]?.market !== stock.market) && <h2 className="border-b py-3 text-sm font-semibold text-primary">{marketLabel[stock.market] ?? stock.market}</h2>}
               <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-none border-b px-1 py-4 text-left">
                 <Link to="/" search={{ view: "trade", stock: stock.id }} onClick={() => onSelect(stock.id)}>
                   <span className="num w-6 shrink-0 text-xs text-muted-foreground">{i + 1}</span>
                   <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded border bg-muted text-xs text-primary">{stock.logo_url ? <img src={stock.logo_url} alt="" className="size-full object-cover" /> : stock.symbol.slice(0, 2)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 sm:gap-x-6">
+                    <span className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 sm:gap-x-6 ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-foreground"}`}>
                       <span className="whitespace-normal break-all font-semibold">{stock.name}</span>
                       <span className={`num text-xs sm:text-sm ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted-foreground"}`}>{change > 0 ? "+" : ""}{change.toFixed(2)}%</span>
                       <span className="num text-xs sm:text-sm">{money(stock.last_price)}</span>
