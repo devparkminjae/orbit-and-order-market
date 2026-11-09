@@ -176,6 +176,13 @@
       "when": 1794195305600,
       "tag": "0024_player_wealth_rankings_country",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794207842674,
+      "tag": "0025_news_target_from_publication_price",
+      "breakpoints": true
     }
   ]
 }
