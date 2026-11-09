@@ -66,11 +66,12 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
   const bucket = range === "3h" ? 360 : 86400;
   const count = range === "3h" ? 30 : 10;
   const candles = useQuery({
-    queryKey: ["candles", sid, range],
+    queryKey: ["candles", sid, range, "sma-history"],
     enabled: !!sid,
     refetchInterval: 4000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("candles", { p_stock: sid!, p_bucket: bucket, p_count: count });
+      if (!sid) return [];
+      const { data, error } = await supabase.rpc("candles", { p_stock: sid, p_bucket: bucket, p_count: count + 9 });
       if (error) throw error;
       return data ?? [];
     },
@@ -106,10 +107,12 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
     return () => clearInterval(id);
   }, [refreshAccount]);
 
-  const candleData = useMemo(
-    () => buildCandles((candles.data ?? []) as never, bucket, count, stock?.last_price ?? 1),
+  const chartCandles = useMemo(
+    () => buildCandles((candles.data ?? []) as never, bucket, count + 9, stock?.last_price ?? 1),
     [candles.data, bucket, count, stock?.last_price],
   );
+  const candleData = chartCandles.slice(-count);
+  const candleHistory = chartCandles.slice(0, -count);
   const firstOpen = candleData[0]?.o ?? stock?.last_price ?? 0;
   const change = stock && firstOpen ? ((stock.last_price - firstOpen) / firstOpen) * 100 : 0;
 
@@ -189,7 +192,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
       <div className="mt-4 rounded-xl border bg-card p-4">
         {tab === "chart" && (
           <>
-            <CandleChart candles={candleData} format={money} />
+            <CandleChart candles={candleData} history={candleHistory} format={money} />
             <div className="mt-2 flex gap-2">
               {(["3h", "1d"] as const).map((r) => (
                 <Button key={r} size="sm" variant={range === r ? "default" : "secondary"} onClick={() => setRange(r)}>

@@ -6,12 +6,12 @@ import { fmtNum } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 export type Candle = { t: number; o: number; h: number; l: number; c: number; v: number };
 
-export function CandleChart({ candles, format }: { candles: Candle[]; format: (n: number) => string }) {
+export function CandleChart({ candles, history = [], format }: { candles: Candle[]; history?: Candle[]; format: (n: number) => string }) {
   const t = useT();
   const [showAverage, setShowAverage] = useState(true);
   const W = 900, H = 340, PAD_R = 80, PAD_B = 24, PAD_T = 12;
   if (!candles.length) return <div className="flex h-[340px] items-center justify-center text-muted-foreground">—</div>;
-  const averages = tenCandleMovingAverage(candles);
+  const averages = tenCandleMovingAverage(candles, history);
   const ma = candles.map((c) => showAverage ? averageAt(c.t, averages) : undefined);
   const validMa = ma.filter((value): value is number => value !== undefined);
   const hi = Math.max(...candles.map((c) => c.h), ...validMa);

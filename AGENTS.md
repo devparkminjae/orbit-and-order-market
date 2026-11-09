@@ -12,7 +12,7 @@
 ## Architecture rules
 - Economic market is a URL-backed primary view; one authenticated read-only RPC aggregates short-window trading totals and daily changes through the stock/time index. Its selectable treemap uses d3-hierarchy for market-cap-proportional areas; never expose raw trades or modify AI.
 - Load AdSense once after hydration so automatic ad DOM insertion cannot invalidate server-rendered React markup.
-- Chart indicators use existing candle read RPCs: the latest 10 visible candles in the selected range drive the optional SMA, and traded share quantities drive the lower volume histogram; no order or price mutations are involved.
+- Chart indicators use existing candle read RPCs with nine preceding candles to warm up the exact ten-candle SMA from the visible range's start, including composite indices; traded quantities drive volume and no orders or prices are mutated.
 - World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.
 - News visibility and AI signals expire after five days; authenticated managed cleanup removes expired rows hourly, so no account data or cleanup privileges are exposed to callers.
 - Sitemap paths derive from explicit route staticData decisions; include only the public entry page and never authenticated trading data, so discovery cannot expose accounts.

@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Continue the exact ten-candle moving average from the first visible candle using nine preceding candles for stocks and composite indices. Eight tests passed; signed-in intraday/daily and index charts and hide/show verified; build OK.
+
 - [x] Add daily red/blue stock row changes and gain sorting; keep six-minute trading totals; replace Market grouping with selectable market-cap-weighted percentage treemap. Eleven rules tests and build passed; daily baseline checked against live stock data.
 
 - [x] Replace economic market popup with a URL-backed primary screen; add rolling six-minute value/volume and percentage-gain sorting, market grouping and name/change/price rows. Six tests and build passed; authenticated-only metrics verified.
