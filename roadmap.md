@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
 - [ ] Add multiple shared saved treemaps with administrator-only creation and constituent editing; verify saving, viewing and permission enforcement.
+- [ ] Restrict treemap naming and renaming to administrators alongside constituent editing.
 
 - [x] Continue the exact ten-candle moving average from the first visible candle using nine preceding candles for stocks and composite indices. Eight tests passed; signed-in intraday/daily and index charts and hide/show verified; build OK.
 

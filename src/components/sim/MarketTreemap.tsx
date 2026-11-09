@@ -41,7 +41,7 @@ export function MarketTreemap({ stocks, metrics, onSelect, admin }: { stocks: Ma
     if (!canSaveTreemap(admin, name, selected) || busy) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.rpc("save_market_treemap", { p_name: name.trim(), p_stocks: selected, p_id: editingId ?? undefined });
+      const { data, error } = await supabase.rpc("save_market_treemap", { p_name: name.trim(), p_stocks: selected, ...(editingId ? { p_id: editingId } : {}) });
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["marketTreemaps"] });
       if (data) setActiveId(data);
