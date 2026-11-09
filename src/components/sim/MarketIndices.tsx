@@ -62,20 +62,20 @@ function IndexChart({ stocks, currency }: { stocks: ComponentStock[]; currency: 
   const bucket = range === "10m" ? 600 : 86400;
   const count = range === "10m" ? 30 : 10;
   const results = useQueries({ queries: stocks.map((s) => ({
-    queryKey: ["candles", s.id, `index-${range}`],
+    queryKey: ["candles", s.id, `index-${range}`, "sma-history"],
     refetchInterval: 5000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("candles", { p_stock: s.id, p_bucket: bucket, p_count: count });
+      const { data, error } = await supabase.rpc("candles", { p_stock: s.id, p_bucket: bucket, p_count: count + 9 });
       if (error) throw error;
       return data ?? [];
     },
   })) });
   const ready = results.every((r) => r.data);
-  const candles = useMemo(() => !ready ? [] : sumCandles(stocks.map((s, i) => buildCandles((results[i]?.data ?? []) as never, bucket, count, s.last_price))),
+  const candles = useMemo(() => !ready ? [] : sumCandles(stocks.map((s, i) => buildCandles((results[i]?.data ?? []) as never, bucket, count + 9, s.last_price))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, ...results.map((r) => r.dataUpdatedAt), bucket, count, stocks]);
   return <div className="mt-3">
-    {ready ? <CandleChart candles={candles} format={(n) => fmtMoney(n, currency)} /> : <p className="py-6 text-center text-muted-foreground">{t("loading")}</p>}
+    {ready ? <CandleChart candles={candles.slice(-count)} history={candles.slice(0, -count)} format={(n) => fmtMoney(n, currency)} /> : <p className="py-6 text-center text-muted-foreground">{t("loading")}</p>}
     <div className="mt-2 flex gap-2">{(["10m", "1d"] as const).map((r) => <Button key={r} size="sm" variant={range === r ? "default" : "secondary"} onClick={() => setRange(r)}>{t(r === "10m" ? "range10m" : "range1d")}</Button>)}<span className="ml-auto self-center text-xs text-muted-foreground">{range === "10m" ? "30 × 10m" : "10 × 1d"}</span></div>
   </div>;
 }
