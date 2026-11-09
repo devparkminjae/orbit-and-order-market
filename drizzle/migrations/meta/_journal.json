@@ -211,6 +211,13 @@
       "when": 1794209067523,
       "tag": "0029_shared_admin_treemaps",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794209155403,
+      "tag": "0030_treemap_read_only_grants",
+      "breakpoints": true
     }
   ]
 }
