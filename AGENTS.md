@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Economic market is a URL-backed primary view of the existing authenticated trading screen; aggregate six-minute trade metrics in one authenticated read-only RPC using the stock/time index, never exposing raw trades or modifying AI.
 - Load AdSense once after hydration so automatic ad DOM insertion cannot invalidate server-rendered React markup.
 - Chart indicators use existing candle read RPCs: the latest 10 visible candles in the selected range drive the optional SMA, and traded share quantities drive the lower volume histogram; no order or price mutations are involved.
 - World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.

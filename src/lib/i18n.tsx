@@ -29,6 +29,7 @@ const K = [
   "worldNews", "affectedStocks", "positiveNews", "negativeNews", "neutralNews", "sincePublication", "newsAnalyzing", "newsPublished", "newsExpires",
   "chartVolume", "ma10", "ma10Hide", "ma10Show",
   "half", "all", "translate", "showOriginal", "issueMore", "issueMoreDone", "range10m",
+  "highestValue", "highestVolume", "fastRising", "marketGroup", "recent6m", "tradingValue", "retry",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -127,6 +128,18 @@ const extraRows: Record<Lang, string[]> = {
   el: ["50%", "Όλα", "Μετάφραση", "Πρωτότυπο", "Έκδοση νέων μετοχών", "Οι μετοχές εκδόθηκαν", "10λ"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...extraRows[lang]);
+
+const marketRows: Record<Lang, string[]> = {
+  ko: ["높은 거래대금순", "높은 거래량순", "급상승", "시장", "최근 6분", "거래대금", "다시 시도"],
+  en: ["Highest trading value", "Highest volume", "Top gainers", "Market", "Last 6 minutes", "Trading value", "Retry"],
+  ja: ["売買代金順", "出来高順", "急上昇", "市場", "直近6分", "売買代金", "再試行"],
+  zh: ["成交额最高", "成交量最高", "涨幅榜", "市场", "最近6分钟", "成交额", "重试"],
+  fr: ["Plus fort montant", "Plus fort volume", "Plus fortes hausses", "Marché", "6 dernières minutes", "Montant échangé", "Réessayer"],
+  ru: ["По обороту", "По объёму", "Лидеры роста", "Рынок", "За 6 минут", "Оборот", "Повторить"],
+  nl: ["Hoogste handelswaarde", "Hoogste volume", "Sterkste stijgers", "Markt", "Laatste 6 minuten", "Handelswaarde", "Opnieuw"],
+  el: ["Υψηλότερος τζίρος", "Υψηλότερος όγκος", "Μεγαλύτερη άνοδος", "Αγορά", "Τελευταία 6 λεπτά", "Τζίρος", "Επανάληψη"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...marketRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
