@@ -24,7 +24,7 @@ export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money
       return (data ?? []).map(row => ({ stock_id: row.stock_id, trading_value: Number(row.trading_value), volume: Number(row.volume), change_pct: Number(row.change_pct) }));
     },
   });
-  const rows = sortMarketStocks(stocks.filter(s => !s.delisted && (s.name + s.symbol).toLowerCase().includes(search.toLowerCase())), metrics.data ?? [], sort);
+  const rows = sortMarketStocks(stocks.filter(s => !s.delisted && (sort === "market" || (s.name + s.symbol).toLowerCase().includes(search.toLowerCase()))), metrics.data ?? [], sort);
   const byId = new Map((metrics.data ?? []).map(row => [row.stock_id, row]));
   return (
     <section className="py-5" aria-labelledby="economic-market-title">
