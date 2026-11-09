@@ -62,3 +62,8 @@ it('news shifts the AI fair price by 5%', () => {
   expect(aiReversionTarget(10, 'negative')).toBeCloseTo(9.5);
   expect(aiReversionTarget(10, null)).toBe(10);
 });
+it('bad news lowers the AI fair price only once, 5% below the publication price', () => {
+  expect(aiReversionTarget(64, 'negative', 84.31)).toBeCloseTo(80.09);
+  expect(aiReversionTarget(60, 'negative', 84.31)).toBeCloseTo(80.09);
+  expect(aiReversionTarget(120, 'positive', 100)).toBeCloseTo(105);
+});

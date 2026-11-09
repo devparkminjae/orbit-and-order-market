@@ -33,7 +33,9 @@ export function aiLiquidityAction(price: number, reference: number | null, botRa
 }
 export function validAiCount(count: number) {
   return Number.isInteger(count) && count >= AI_MIN_COUNT && count <= AI_MAX_COUNT;
-}export function aiReversionTarget(anchor: number | null, signal: 'positive' | 'negative' | 'neutral' | null) {
+}export function aiReversionTarget(anchor: number | null, signal: 'positive' | 'negative' | 'neutral' | null, publicationPrice: number | null = null) {
+  // News moves the fair price once, from the price at publication; never from the rolling average (that compounds).
+  if ((signal === 'positive' || signal === 'negative') && publicationPrice !== null && publicationPrice > 0) anchor = publicationPrice;
   if (anchor === null || anchor <= 0) return null;
   return signal === 'positive' ? anchor * 1.05 : signal === 'negative' ? anchor * 0.95 : anchor;
 }
