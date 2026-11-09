@@ -9,10 +9,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { detectCountry } from "@/lib/country.functions";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { view?: "trade" | "market"; sort?: "value" | "volume" | "rising" | "market"; stock?: string } => ({
-    view: search.view === "market" ? "market" : "trade",
-    sort: search.sort === "volume" || search.sort === "rising" || search.sort === "market" ? search.sort : "value",
-    stock: typeof search.stock === "string" ? search.stock : undefined,
+  validateSearch: (search: Record<string, unknown>): { view?: "trade" | "market"; sort?: "value" | "volume" | "rising" | "market"; stock?: string | undefined } => ({
+    view: search['view'] === "market" ? "market" : "trade",
+    sort: search['sort'] === "volume" || search['sort'] === "rising" || search['sort'] === "market" ? search['sort'] : "value",
+    stock: typeof search['stock'] === "string" ? search['stock'] : undefined,
   }),
   staticData: { sitemap: true },
   head: () => ({

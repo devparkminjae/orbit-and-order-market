@@ -27,7 +27,7 @@ type Stock = { id: string; symbol: string; name: string; logo_url: string | null
 
 const MARKET_LABEL: Record<string, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
 
-export function TradeApp({ account, refreshAccount, view, marketSort, selectedStock }: { account: Account; refreshAccount: () => void; view: "trade" | "market"; marketSort: MarketSort; selectedStock?: string }) {
+export function TradeApp({ account, refreshAccount, view, marketSort, selectedStock }: { account: Account; refreshAccount: () => void; view: "trade" | "market"; marketSort: MarketSort; selectedStock?: string | undefined }) {
   const t = useT();
   const qc = useQueryClient();
   const cur = account.currency as Currency;
