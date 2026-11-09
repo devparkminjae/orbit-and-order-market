@@ -12,8 +12,8 @@ import { MarketTreemap } from "./MarketTreemap";
 type StockRow = { id: string; name: string; symbol: string; market: string; logo_url: string | null; last_price: number; total_shares: number; delisted: boolean };
 const marketLabel: Record<string, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
 
-export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money }: {
-  stocks: StockRow[]; sort: MarketSort; search: string; onSearch: (value: string) => void; onSelect: (id: string) => void; money: (value: number) => string;
+export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money, admin }: {
+  stocks: StockRow[]; sort: MarketSort; search: string; onSearch: (value: string) => void; onSelect: (id: string) => void; money: (value: number) => string; admin: boolean;
 }) {
   const t = useT();
   const metrics = useQuery({
@@ -42,7 +42,7 @@ export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money
       </nav>
       {sort !== "market" && <Input className="my-4 max-w-md" value={search} onChange={event => onSearch(event.target.value)} placeholder={t("searchPh")} aria-label={t("search")} />}
       {metrics.isError ? <div role="alert" className="flex items-center gap-3 py-6 text-sm text-destructive">{t("actionFailed")}<Button variant="outline" size="sm" onClick={() => metrics.refetch()}>{t("retry")}</Button></div> : metrics.isPending ? <p className="py-6 text-muted-foreground">{t("loading")}</p> : rows.length === 0 ? <p className="py-6 text-muted-foreground">{t("empty")}</p> : (
-        sort === "market" ? <MarketTreemap stocks={stocks.filter(s => !s.delisted)} metrics={metrics.data ?? []} onSelect={onSelect} /> : <div>
+        sort === "market" ? <MarketTreemap stocks={stocks.filter(s => !s.delisted)} metrics={metrics.data ?? []} onSelect={onSelect} admin={admin} /> : <div>
           {rows.map((stock, i) => {
             const metric = byId.get(stock.id);
             const change = metric?.change_pct ?? 0;

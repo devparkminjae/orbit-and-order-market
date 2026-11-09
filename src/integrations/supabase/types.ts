@@ -235,6 +235,33 @@ export type Database = {
         }
         Relationships: []
       }
+      market_treemaps: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          stock_ids: string[]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          stock_ids: string[]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          stock_ids?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       news: {
         Row: {
           body: string
@@ -627,6 +654,10 @@ export type Database = {
         Returns: string
       }
       purchase_probability: { Args: { p_markup: number }; Returns: number }
+      save_market_treemap: {
+        Args: { p_id?: string; p_name: string; p_stocks: string[] }
+        Returns: string
+      }
       sell_product: {
         Args: { p_price: number; p_product: string; p_qty: number }
         Returns: Json

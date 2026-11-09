@@ -31,6 +31,7 @@ const K = [
   "half", "all", "translate", "showOriginal", "issueMore", "issueMoreDone", "range10m",
   "highestValue", "highestVolume", "fastRising", "marketGroup", "recent6m", "tradingValue", "retry",
   "dailyChange", "marketShare", "clearSelection",
+  "treemap", "createTreemap", "treemapName", "saveTreemap", "treemapSaved",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -153,6 +154,18 @@ const treemapRows: Record<Lang, string[]> = {
   el: ["Μεταβολή 24ω", "Μερίδιο αγοράς", "Εκκαθάριση επιλογής"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...treemapRows[lang]);
+
+const savedTreemapRows: Record<Lang, string[]> = {
+  ko: ["트리맵", "트리맵 만들기", "트리맵 이름", "트리맵 저장", "트리맵 저장 완료"],
+  en: ["Treemap", "Create treemap", "Treemap name", "Save treemap", "Treemap saved"],
+  ja: ["ツリーマップ", "ツリーマップ作成", "ツリーマップ名", "保存", "保存しました"],
+  zh: ["矩形树图", "创建树图", "树图名称", "保存树图", "树图已保存"],
+  fr: ["Carte de marché", "Créer une carte", "Nom de la carte", "Enregistrer", "Carte enregistrée"],
+  ru: ["Карта рынка", "Создать карту", "Название карты", "Сохранить карту", "Карта сохранена"],
+  nl: ["Treemap", "Treemap maken", "Treemapnaam", "Treemap opslaan", "Treemap opgeslagen"],
+  el: ["Δενδροχάρτης", "Δημιουργία χάρτη", "Όνομα χάρτη", "Αποθήκευση", "Ο χάρτης αποθηκεύτηκε"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...savedTreemapRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

@@ -163,7 +163,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
         <span className="flex items-center gap-1 text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-up" />{t("aiTraders")} ×{aiStatus.data?.active_count ?? "…"}</span>
       </div>
 
-      {view === "market" ? <EconomicMarket stocks={listed} sort={marketSort} search={search} onSearch={setSearch} onSelect={(id) => { setStockId(id); setTab("chart"); setSearch(""); }} money={money} /> : <>
+      {view === "market" ? <EconomicMarket stocks={listed} sort={marketSort} search={search} onSearch={setSearch} onSelect={(id) => { setStockId(id); setTab("chart"); setSearch(""); }} money={money} admin={account.is_admin} /> : <>
       {/* Stock header */}
       <section className="flex flex-wrap items-end gap-4 py-5">
         <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-card text-sm font-bold text-primary">
