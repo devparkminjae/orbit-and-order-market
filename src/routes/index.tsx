@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { LoginScreen } from "@/components/sim/LoginScreen";
 import { TradeApp, type Account } from "@/components/sim/TradeApp";
 import { LANGS, LangContext, type Lang } from "@/lib/i18n";
+import { useServerFn } from "@tanstack/react-start";
+import { detectCountry } from "@/lib/country.functions";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -34,6 +36,12 @@ function Index() {
   }, []);
 
   const uid = session?.user.id;
+  const detectPlayerCountry = useServerFn(detectCountry);
+  useEffect(() => {
+    if (!uid) return;
+    // Detect for every player, not only administrators opening company tools.
+    void detectPlayerCountry().catch(() => undefined);
+  }, [uid, detectPlayerCountry]);
   const refreshAccount = useCallback(async () => {
     if (!uid) return;
     const { data } = await supabase.from("accounts").select("*").eq("id", uid).maybeSingle();

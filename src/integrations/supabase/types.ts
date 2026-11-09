@@ -590,6 +590,19 @@ export type Database = {
           username: string
         }[]
       }
+      player_wealth_leaderboard_with_country: {
+        Args: never
+        Returns: {
+          cash: number
+          country: string
+          is_self: boolean
+          rank: number
+          reserved_cash: number
+          stock_value: number
+          total_wealth: number
+          username: string
+        }[]
+      }
       produce_product: {
         Args: { p_product: string; p_qty: number }
         Returns: undefined

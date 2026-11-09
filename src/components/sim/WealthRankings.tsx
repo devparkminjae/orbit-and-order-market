@@ -1,22 +1,30 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Trophy, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useT } from "@/lib/i18n";
+import { LangContext, useT } from "@/lib/i18n";
 import { fmtMoney, type Currency } from "@/lib/money";
 import { totalWealth } from "@/lib/wealth-rules";
+import { countryFlag } from "@/lib/country-flag";
 
 export function WealthRankings({ currency, userId }: { currency: Currency; userId: string }) {
   const t = useT();
+  const lang = useContext(LangContext);
+  const countryNames = new Intl.DisplayNames([lang], { type: "region" });
+  const flag = (country: string | null) => {
+    const symbol = countryFlag(country);
+    const label = symbol === "🌐" ? t("globalFallback") : countryNames.of(country?.toUpperCase() ?? "") ?? country ?? "";
+    return <span role="img" aria-label={label} title={label} className="ml-1 inline-block whitespace-nowrap align-middle text-base leading-none">{symbol}</span>;
+  };
   const [open, setOpen] = useState(false);
   const rankings = useQuery({
-    queryKey: ["wealthRankings", userId],
+    queryKey: ["wealthRankings", "country", userId],
     enabled: open,
     refetchInterval: open ? 15000 : false,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("player_wealth_leaderboard");
+      const { data, error } = await supabase.rpc("player_wealth_leaderboard_with_country");
       if (error) throw error;
       return data ?? [];
     },
@@ -37,7 +45,7 @@ export function WealthRankings({ currency, userId }: { currency: Currency; userI
               <thead className="sticky top-0 bg-background text-xs text-muted-foreground"><tr><th className="w-14 py-2 text-left font-medium">{t("rank")}</th><th className="py-2 text-left font-medium">{t("nickname")}</th><th className="w-[45%] py-2 text-right font-medium">{t("totalWealth")} ({currency})</th></tr></thead>
               <tbody className="divide-y">{rankings.data.map((row, index) => <tr key={`${row.username}-${index}`} aria-current={row.is_self ? "true" : undefined} className={row.is_self ? "bg-primary/10" : ""}>
                 <td className="num py-3 align-top font-semibold text-primary">{row.rank}</td>
-                <td className="break-all py-3 pr-2 align-top font-medium">{row.username}{row.is_self && <span className="ml-1 text-xs text-primary">({t("you")})</span>}</td>
+                <td className="break-all py-3 pr-2 align-top font-medium">{row.username}{flag(row.country)}{row.is_self && <span className="ml-1 text-xs text-primary">({t("you")})</span>}</td>
                 <td className="num break-all py-3 text-right align-top font-semibold">{fmtMoney(totalWealth(row), currency)}</td>
               </tr>)}</tbody>
             </table>

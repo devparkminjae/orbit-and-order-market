@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Show detected country flags beside player nicknames in wealth rankings; detect country on player login, use a globe when unknown. Verified authenticated 547-row rankings, desktop/mobile display, restricted reads and five tests.
+
 - [x] Stop runaway one-way trends: AI reverts to 3-hour median price, market orders only within 3% of fair price; DWIMS 2-2 settled near its average, crashed 2-4/SISC recovered through trading. DWIMS 2-3 has no AI-held shares left, so it can't trade until players sell.
 - [x] Composite indices shown as 10-minute / 1-day candle charts (verified in UI)
 - [x] 50% and All buttons for buy and sell quantity (verified in UI)
