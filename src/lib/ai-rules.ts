@@ -38,7 +38,7 @@ export function validAiCount(count: number) {
   const closes = hourlyCloses.filter((p) => p > 0).sort((a, b) => a - b);
   if (closes.length < 3) return null;
   const mid = Math.floor(closes.length / 2);
-  return closes.length % 2 ? closes[mid] : (closes[mid - 1] + closes[mid]) / 2;
+  return closes.length % 2 ? closes[mid]! : (closes[mid - 1]! + closes[mid]!) / 2;
 }
 export function aiReversionTarget(anchor: number | null, signal: 'positive' | 'negative' | 'neutral' | null, publicationPrice: number | null = null) {
   if (anchor === null || anchor <= 0) return null;
