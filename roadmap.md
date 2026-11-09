@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Replace economic market popup with a primary screen; add rolling six-minute value/volume and percentage-gain sorting, market grouping and name/change/price rows; verify tests and signed-in desktop/mobile flow.
+
 - [x] Show detected country flags beside player nicknames in wealth rankings; detect country on player login, use a globe when unknown. Verified authenticated 547-row rankings, desktop/mobile display, restricted reads and five tests.
 
 - [x] Stop runaway one-way trends: AI reverts to 3-hour median price, market orders only within 3% of fair price; DWIMS 2-2 settled near its average, crashed 2-4/SISC recovered through trading. DWIMS 2-3 has no AI-held shares left, so it can't trade until players sell.
