@@ -1,5 +1,14 @@
 import { expect, it } from 'vitest';
-import { AI_CANDLE_SECONDS, aiCandleReversal, aiNextCandleSide } from './ai-candle-rules';
+import { AI_CANDLE_SECONDS, aiCandleReversal, aiNextCandleSide, aiCandleFlowSide } from './ai-candle-rules';
+
+it('allows both execution directions inside a candle even with a fixed reversal bias', () => {
+  for (const bias of ['buy', 'sell', null] as const) {
+    const sides = Array.from({ length: 100 }, (_, i) => aiCandleFlowSide(bias, i / 100));
+    expect(sides.filter(side => side === 'buy')).toHaveLength(bias === 'buy' ? 60 : bias === 'sell' ? 40 : 50);
+    expect(sides).toContain('buy');
+    expect(sides).toContain('sell');
+  }
+});
 
 it('uses six-minute candles', () => { expect(AI_CANDLE_SECONDS).toBe(360); });
 it('three or more falling completed bodies favor buying with exactly 80% probability', () => {

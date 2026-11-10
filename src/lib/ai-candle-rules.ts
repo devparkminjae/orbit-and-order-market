@@ -2,6 +2,12 @@ export const AI_CANDLE_SECONDS = 360;
 export const AI_CANDLE_REVERSAL_PROBABILITY = 0.8;
 export type CompletedAiCandle = { o: number; c: number };
 
+// A cached candle bias is not an exclusive execution direction.
+export function aiCandleFlowSide(bias: 'buy' | 'sell' | null, draw: number): 'buy' | 'sell' {
+  const buyProbability = bias === 'buy' ? 0.6 : bias === 'sell' ? 0.4 : 0.5;
+  return draw < buyProbability ? 'buy' : 'sell';
+}
+
 // Input is chronological, completed candles only. Missing buckets are flat candles.
 export function aiCandleReversal(candles: CompletedAiCandle[]): 'buy' | 'sell' | null {
   const last = candles.at(-1);
