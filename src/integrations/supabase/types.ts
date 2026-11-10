@@ -571,6 +571,10 @@ export type Database = {
         Args: { p_draw: number; p_trigger: string }
         Returns: string
       }
+      ai_candle_flow_side: {
+        Args: { p_bias: string; p_draw: number }
+        Returns: string
+      }
       ai_candle_reversal: {
         Args: { p_closes: number[]; p_opens: number[] }
         Returns: string
