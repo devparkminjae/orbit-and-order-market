@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Correct over-locked candle direction: preserve completed-candle reversal bias, allow counter-direction trades and balanced liquidity, reduce synchronized aggressive participation; verify tests and live trades.
+
 - [x] Replace intra-candle AI reversion with fixed next-six-minute-candle decisions: three consecutive completed directional bodies or +50%/-30% trigger 80% reversal intent. SQL boundary/probability checks and 29 tests passed, build OK; live ticks cached all nine stocks and recorded 406 fills/minute. Market outcome probability is not guaranteed. Signed-in UI verification unavailable because requesting-user session mint failed.
 
 - [x] Add multiple shared saved treemaps with administrator-only creation and constituent editing; verified two saves, reload, constituent edits, read-only player grants and admin-validated saving.
