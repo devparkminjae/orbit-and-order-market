@@ -25,7 +25,7 @@
 - AI population changes preserve inactive accounts and their holdings; bulk reservation cleanup uses set-based SQL to avoid timeouts, cash resets cancel only buy reservations, and disabling returns both cash and shares. Administrator RPCs serialize with bot_tick through the sim_meta row lock.
 - AI wealth includes available cash, reserved buy cash, and all shares including sell reservations; per-AI administration is authorized in PostgreSQL RPCs to prevent forged balances.
 - AI quotes use a shared PostgreSQL price-scaled step and fixed lot rule, bounded open orders and expiry; numeric arithmetic avoids swallowed quoting errors.
-- AI market orders revert toward the median of recent hourly candle closes (multi-candle, not intra-candle), never buying above or selling below it; news shifts that target at most a fixed step past its publication price, so trends and news effects cannot compound.
+- AI reversal decisions use only completed six-minute candle bodies and are sampled once per stock per next bucket in a private one-row-per-stock cache under the bot_tick lock; no intra-candle mean reversion remains, so the 80% direction draw cannot flip during a candle. Preserve paired liquidity, news handling and matching-only price updates; mirror threshold rules in focused tests.
 - UI strings live in src/lib/i18n.tsx as per-language rows aligned to one key list.
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
 - Authorization uses protected public.user_roles; signup metadata never grants roles, to prevent name-based privilege escalation.
