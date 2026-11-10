@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Replace intra-candle AI reversion with fixed next-six-minute-candle decisions: reverse three consecutive completed directional candles or a +50%/-30% body with 80% AI direction probability; preserve matching, lots, quotes and news.
+
 - [x] Add multiple shared saved treemaps with administrator-only creation and constituent editing; verified two saves, reload, constituent edits, read-only player grants and admin-validated saving.
 - [x] Restrict treemap naming and renaming to administrators; administrator create/rename/read-back verified in UI, with database checks before every save.
 
