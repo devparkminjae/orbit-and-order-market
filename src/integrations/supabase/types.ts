@@ -53,6 +53,35 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_candle_decisions: {
+        Row: {
+          bucket: number
+          chosen_side: string | null
+          stock_id: string
+          trigger_side: string | null
+        }
+        Insert: {
+          bucket: number
+          chosen_side?: string | null
+          stock_id: string
+          trigger_side?: string | null
+        }
+        Update: {
+          bucket?: number
+          chosen_side?: string | null
+          stock_id?: string
+          trigger_side?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_candle_decisions_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: true
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           created_at: string
@@ -489,6 +518,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _ai_completed_candle_signal: {
+        Args: { p_bucket: number; p_stock: string }
+        Returns: string
+      }
       _cancel_order: {
         Args: { p_order: string; p_user: string }
         Returns: undefined
@@ -533,6 +566,14 @@ export type Database = {
       admin_toggle_ai: {
         Args: { p_active: boolean; p_bot: string }
         Returns: undefined
+      }
+      ai_candle_choose: {
+        Args: { p_draw: number; p_trigger: string }
+        Returns: string
+      }
+      ai_candle_reversal: {
+        Args: { p_closes: number[]; p_opens: number[] }
+        Returns: string
       }
       ai_fair_price: {
         Args: { p_last: number; p_median: number }

@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Replace intra-candle AI reversion with fixed next-six-minute-candle decisions: three consecutive completed directional bodies or +50%/-30% trigger 80% reversal intent. SQL boundary/probability checks and 29 tests passed, build OK; live ticks cached all nine stocks and recorded 406 fills/minute. Market outcome probability is not guaranteed. Signed-in UI verification unavailable because requesting-user session mint failed.
+
 - [x] Add multiple shared saved treemaps with administrator-only creation and constituent editing; verified two saves, reload, constituent edits, read-only player grants and admin-validated saving.
 - [x] Restrict treemap naming and renaming to administrators; administrator create/rename/read-back verified in UI, with database checks before every save.
 
