@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Fix only the eight selected security findings: stock-owner financial disclosure, leaked-password protection, shared treemap/index/stock/news access rules and logo download boundaries. Preserve intended shared market features and leave unselected findings unchanged.
+
 - [x] Correct AI tick-internal price chasing, inventory-blind fixed liquidity roles, cost-floor sell gaps and unenforced market sweep protection. Frozen per-tick quote base, inventory-weighted liquidity flow and matching-enforced 1.5% sweep caps applied; 39 tests and build passed. After deployment all nine stocks traded and eight showed both directions in the initial observation; TG Energy did not show upticks, so no guarantee against trends.
 - [ ] Verify this AI correction through the signed-in chart — requesting-user session mint failed because no matching account; user sign-in in preview is needed. Public login checked without runtime errors.
 
