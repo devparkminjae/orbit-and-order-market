@@ -1,5 +1,8 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Correct AI tick-internal price chasing, inventory-blind fixed liquidity roles, cost-floor sell gaps and unenforced market sweep protection. Frozen per-tick quote base, inventory-weighted liquidity flow and matching-enforced 1.5% sweep caps applied; 39 tests and build passed. After deployment all nine stocks traded and eight showed both directions in the initial observation; TG Energy did not show upticks, so no guarantee against trends.
+- [ ] Verify this AI correction through the signed-in chart — requesting-user session mint failed because no matching account; user sign-in in preview is needed. Public login checked without runtime errors.
+
 - [x] Add administrator-only per-stock chart AI direction arrows, separate stop, and reference-price band limited to AI trades. Verified administrator save/reload/up/down/stop/reference-clear, desktop and 619px controls, read-only grants and admin policy, both matching-side guards, 34 rule tests and build OK. Test direction and reference were cleared afterward; price movement is not guaranteed.
 
 - [x] Correct over-locked candle direction: preserved completed-candle reversal bias, allowed counter-direction trades and opposite liquidity partners, reduced synchronized aggressive participation. 26 tests and build passed; authenticated chart had no runtime errors; eight of nine stocks showed both upticks and downticks in the observed two minutes (SISC only upticks), so candle shape is not guaranteed.

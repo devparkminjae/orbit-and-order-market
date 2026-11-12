@@ -246,6 +246,13 @@
       "when": 1794467971119,
       "tag": "0034_tighten_ai_control_grants_boundary_detection",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794490472522,
+      "tag": "0035_stop_ai_tick_price_chasing",
+      "breakpoints": true
     }
   ]
 }

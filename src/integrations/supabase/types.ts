@@ -624,6 +624,10 @@ export type Database = {
         Args: { p_last: number; p_median: number }
         Returns: number
       }
+      ai_inventory_side: {
+        Args: { p_cash: number; p_draw: number; p_shares_value: number }
+        Returns: string
+      }
       ai_quote_step: { Args: { p_price: number }; Returns: number }
       ai_reversion_probability: {
         Args: { p_price: number; p_target: number }

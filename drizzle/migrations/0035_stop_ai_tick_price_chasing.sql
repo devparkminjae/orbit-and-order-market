@@ -1,0 +1,30 @@
+CREATE OR REPLACE FUNCTION public.ai_inventory_side(p_cash numeric,p_shares_value numeric,p_draw double precision) RETURNS text LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT CASE WHEN p_draw < CASE WHEN greatest(0,p_cash)+greatest(0,p_shares_value)>0 THEN greatest(.25,least(.75,greatest(0,p_cash)/(greatest(0,p_cash)+greatest(0,p_shares_value)))) ELSE .5 END THEN 'buy' ELSE 'sell' END $$;
+REVOKE ALL ON FUNCTION public.ai_inventory_side(numeric,numeric,double precision) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.ai_inventory_side(numeric,numeric,double precision) TO service_role;
+DO $migration$
+DECLARE definition text; original text;
+BEGIN
+ SELECT pg_get_functiondef('public._place_order(uuid,uuid,text,text,numeric,bigint)'::regprocedure) INTO definition;
+ original:=definition;
+ definition:=replace(definition,'AND (p_type = ''market'' OR price <= p_price)', 'AND (NOT v_ai OR p_type <> ''market'' OR p_price IS NULL OR price <= p_price) AND (p_type = ''market'' OR price <= p_price)');
+ definition:=replace(definition,'AND (p_type = ''market'' OR price >= p_price)', 'AND (NOT v_ai OR p_type <> ''market'' OR p_price IS NULL OR price >= p_price) AND (p_type = ''market'' OR price >= p_price)');
+ IF definition=original OR position('OR price <= p_price) AND (p_type' IN definition)=0 OR position('OR price >= p_price) AND (p_type' IN definition)=0 THEN RAISE EXCEPTION 'Matching cap patch failed'; END IF;
+ EXECUTE definition;
+ SELECT pg_get_functiondef('public.bot_tick()'::regprocedure) INTO definition;
+ IF position('v_actual_price:=v_price; v_price:=public.ai_fair_price(v_price,v_fair);' IN definition)=0 THEN RAISE EXCEPTION 'Unexpected bot_tick'; END IF;
+ definition:=replace(definition,'v_actual_price numeric;', 'v_actual_price numeric; v_tick_base numeric; v_inventory_cash numeric; v_inventory_value numeric;');
+ definition:=replace(definition,'FOR v_bot IN SELECT acc.id', 'SELECT s.last_price INTO v_tick_base FROM public.stocks s WHERE s.id=v_stock.id; v_tick_base:=public.ai_fair_price(v_tick_base,v_fair);
+FOR v_bot IN SELECT acc.id');
+ definition:=replace(definition,'v_actual_price:=v_price; v_price:=public.ai_fair_price(v_price,v_fair);', 'v_actual_price:=v_price; v_price:=v_tick_base;');
+ definition:=replace(definition,'v_rev_dir:=CASE WHEN v_is_liquidity THEN CASE WHEN v_bot.bot_rank%2=0 THEN ''sell'' ELSE ''buy'' END ELSE public.ai_candle_flow_side', 'SELECT a.cash+coalesce((SELECT sum(o.price*o.remaining) FROM public.orders o WHERE o.user_id=a.id AND o.side=''buy'' AND o.status=''open''),0) INTO v_inventory_cash FROM public.accounts a WHERE a.id=v_bot.id;
+SELECT (coalesce((SELECT h.qty FROM public.holdings h WHERE h.user_id=v_bot.id AND h.stock_id=v_stock.id),0)+coalesce((SELECT sum(o.remaining) FROM public.orders o WHERE o.user_id=v_bot.id AND o.stock_id=v_stock.id AND o.side=''sell'' AND o.status=''open''),0))*v_price INTO v_inventory_value;
+v_rev_dir:=CASE WHEN v_is_liquidity THEN public.ai_inventory_side(v_inventory_cash/greatest(v_stock_count,1),v_inventory_value,random()) ELSE public.ai_candle_flow_side');
+ definition:=replace(definition,'v_px:=CASE WHEN v_control_side IS NOT NULL OR v_is_liquidity OR v_rev_dir=''buy'' THEN v_ask ELSE greatest(v_ask,round(v_cost*1.005,4)) END;', 'v_px:=v_ask;');
+ definition:=replace(definition,'ord.price<=v_price*1.03', 'ord.price<=floor(v_price*1.015*10000)/10000');
+ definition:=replace(definition,'ord.price>=v_price*.97', 'ord.price>=ceil(v_price*.985*10000)/10000');
+ definition:=replace(definition,'''buy'',''market'',NULL,v_qty', '''buy'',''market'',floor(v_price*1.015*10000)/10000,v_qty');
+ definition:=replace(definition,'''sell'',''market'',NULL,v_qty', '''sell'',''market'',ceil(v_price*.985*10000)/10000,v_qty');
+ IF position('v_px:=v_ask;' IN definition)=0 OR position('public.ai_inventory_side(v_inventory_cash' IN definition)=0 OR position('''market'',NULL,v_qty' IN definition)>0 THEN RAISE EXCEPTION 'AI flow patch incomplete'; END IF;
+ EXECUTE definition;
+END $migration$;
+COMMENT ON FUNCTION public.ai_inventory_side(numeric,numeric,double precision) IS 'Liquidity side sampled from total cash and available plus reserved shares; bounded probabilities retain both sides. bot_tick uses a frozen per-stock quote base and explicit 1.5% matching caps; prices change only through fills.';
