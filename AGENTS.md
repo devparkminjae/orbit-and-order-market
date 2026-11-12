@@ -26,6 +26,7 @@
 - AI wealth includes available cash, reserved buy cash, and all shares including sell reservations; per-AI administration is authorized in PostgreSQL RPCs to prevent forged balances.
 - AI quotes use a shared PostgreSQL price-scaled step and fixed lot rule, bounded open orders and expiry; numeric arithmetic avoids swallowed quoting errors.
 - AI reversal bias uses completed six-minute candle bodies and one cached draw per stock per bucket; it is not an execution lock. Counter-direction executions remain possible, dedicated liquidity pairs stay opposite, and ordinary aggressive participation is throttled to avoid synchronized sweeps. Preserve news handling and matching-only prices; mirror threshold and flow rules in focused tests.
+- Per-stock chart AI controls persist through an admin-validated RPC serialized with bot_tick; manual intent overrides automatic signals until stopped, reference-band boundary intent overrides manual intent, and matching rejects out-of-band fills involving either AI party while leaving player-only fills unrestricted. Never write prices directly.
 - UI strings live in src/lib/i18n.tsx as per-language rows aligned to one key list.
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
 - Authorization uses protected public.user_roles; signup metadata never grants roles, to prevent name-based privilege escalation.

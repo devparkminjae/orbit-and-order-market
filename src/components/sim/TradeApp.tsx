@@ -19,6 +19,7 @@ import { quickQuantity, positionProfit } from "@/lib/order-rules";
 import { WorldNewsButton, WorldNewsFeed, WorldNewsPublisher } from "./WorldNews";
 import { EconomicMarket } from "./EconomicMarket";
 import type { MarketSort } from "@/lib/market-rules";
+import { AiChartControls } from './AiChartControls';
 
 export type Account = {
   id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
@@ -193,13 +194,14 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
         {tab === "chart" && (
           <>
             <CandleChart candles={candleData} history={candleHistory} format={money} />
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap items-start gap-2">
               {(["3h", "1d"] as const).map((r) => (
                 <Button key={r} size="sm" variant={range === r ? "default" : "secondary"} onClick={() => setRange(r)}>
                   {t(r === "3h" ? "range3h" : "range1d")}
                 </Button>
               ))}
-              <span className="ml-auto self-center text-xs text-muted-foreground">
+              {account.is_admin && <AiChartControls key={stock.id} stockId={stock.id} currency={cur} disabled={stock.delisted} />}
+              <span className={`${account.is_admin ? 'basis-full text-right' : 'ml-auto'} self-center text-xs text-muted-foreground`}>
                 {range === "3h" ? "30 × 6m" : "10 × 1d"}
               </span>
             </div>

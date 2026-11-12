@@ -32,6 +32,7 @@ const K = [
   "highestValue", "highestVolume", "fastRising", "marketGroup", "recent6m", "tradingValue", "retry",
   "dailyChange", "marketShare", "clearSelection",
   "treemap", "createTreemap", "treemapName", "saveTreemap", "treemapSaved",
+  "aiPriceUp", "aiPriceDown", "aiDirectionStop", "aiReference", "aiBandClear",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -166,6 +167,18 @@ const savedTreemapRows: Record<Lang, string[]> = {
   el: ["Δενδροχάρτης", "Δημιουργία χάρτη", "Όνομα χάρτη", "Αποθήκευση", "Ο χάρτης αποθηκεύτηκε"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...savedTreemapRows[lang]);
+
+const aiStockControlRows: Record<Lang, string[]> = {
+  ko: ['AI 매수 방향', 'AI 매도 방향', 'AI 방향 정지', 'AI 기준가격', '가격 제한 해제'],
+  en: ['AI buy direction', 'AI sell direction', 'Stop AI direction', 'AI reference price', 'Clear price band'],
+  ja: ['AI買い方向', 'AI売り方向', 'AI方向停止', 'AI基準価格', '価格制限解除'],
+  zh: ['AI买入方向', 'AI卖出方向', '停止AI方向', 'AI基准价格', '解除价格限制'],
+  fr: ['Direction achat IA', 'Direction vente IA', 'Arrêter la direction IA', 'Prix de référence IA', 'Retirer les limites'],
+  ru: ['Покупки ИИ', 'Продажи ИИ', 'Остановить направление ИИ', 'Опорная цена ИИ', 'Снять границы цены'],
+  nl: ['AI kooprichting', 'AI verkooprichting', 'AI richting stoppen', 'AI referentieprijs', 'Prijsgrenzen wissen'],
+  el: ['Κατεύθυνση αγοράς AI', 'Κατεύθυνση πώλησης AI', 'Παύση κατεύθυνσης AI', 'Τιμή αναφοράς AI', 'Άρση ορίων τιμής'],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiStockControlRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

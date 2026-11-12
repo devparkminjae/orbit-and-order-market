@@ -82,6 +82,35 @@ export type Database = {
           },
         ]
       }
+      ai_stock_controls: {
+        Row: {
+          direction: string | null
+          reference_price: number | null
+          stock_id: string
+          updated_at: string
+        }
+        Insert: {
+          direction?: string | null
+          reference_price?: number | null
+          stock_id: string
+          updated_at?: string
+        }
+        Update: {
+          direction?: string | null
+          reference_price?: number | null
+          stock_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_stock_controls_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: true
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           created_at: string
@@ -559,6 +588,10 @@ export type Database = {
       admin_reset_ai_cash: { Args: { p_cash: number }; Returns: Json }
       admin_reset_one_ai: { Args: { p_bot: string }; Returns: undefined }
       admin_set_ai_count: { Args: { p_count: number }; Returns: undefined }
+      admin_set_ai_stock_control: {
+        Args: { p_direction: string; p_reference: number; p_stock: string }
+        Returns: undefined
+      }
       admin_set_delisted: {
         Args: { p_delisted: boolean; p_stock: string }
         Returns: undefined
@@ -577,6 +610,14 @@ export type Database = {
       }
       ai_candle_reversal: {
         Args: { p_closes: number[]; p_opens: number[] }
+        Returns: string
+      }
+      ai_control_price_allowed: {
+        Args: { p_price: number; p_reference: number }
+        Returns: boolean
+      }
+      ai_control_side: {
+        Args: { p_direction: string; p_price: number; p_reference: number }
         Returns: string
       }
       ai_fair_price: {

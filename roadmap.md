@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Add administrator-only per-stock chart AI direction arrows, separate stop, and reference-price band limited to AI trades. Verified administrator save/reload/up/down/stop/reference-clear, desktop and 619px controls, read-only grants and admin policy, both matching-side guards, 34 rule tests and build OK. Test direction and reference were cleared afterward; price movement is not guaranteed.
+
 - [x] Correct over-locked candle direction: preserved completed-candle reversal bias, allowed counter-direction trades and opposite liquidity partners, reduced synchronized aggressive participation. 26 tests and build passed; authenticated chart had no runtime errors; eight of nine stocks showed both upticks and downticks in the observed two minutes (SISC only upticks), so candle shape is not guaranteed.
 
 - [x] Replace intra-candle AI reversion with fixed next-six-minute-candle decisions: three consecutive completed directional bodies or +50%/-30% trigger 80% reversal intent. SQL boundary/probability checks and 29 tests passed, build OK; live ticks cached all nine stocks and recorded 406 fills/minute. Market outcome probability is not guaranteed. Signed-in UI verification unavailable because requesting-user session mint failed.

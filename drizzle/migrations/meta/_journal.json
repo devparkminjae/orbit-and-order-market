@@ -232,6 +232,20 @@
       "when": 1794297005664,
       "tag": "0032_ai_mixed_candle_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794467910536,
+      "tag": "0033_admin_chart_ai_direction_price_band",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794467971119,
+      "tag": "0034_tighten_ai_control_grants_boundary_detection",
+      "breakpoints": true
     }
   ]
 }
