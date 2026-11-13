@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Fix only the eight selected security findings: stock-owner financial disclosure, leaked-password protection, shared treemap/index/stock/news access rules and logo download boundaries. Preserve intended shared market features and leave unselected findings unchanged.
+- [x] Address selected private market access findings: stock_info wealth is owner-only, treemap base rows are creator-scoped with a safe shared listing RPC, and logo downloads are uploader-or-stock-linked. Live policies/grants and 18 focused tests passed; three findings marked fixed and four intentional shared market/news/index reads dismissed. Unselected findings untouched.
+- [ ] Enable leaked-password protection in More → Users → Auth settings → Email → Password HIBP check. Hosted diagnostics do not expose the other required auth switches, so they could not be safely preserved through configure_auth; the selected password finding remains active for manual action.
 
 - [x] Correct AI tick-internal price chasing, inventory-blind fixed liquidity roles, cost-floor sell gaps and unenforced market sweep protection. Frozen per-tick quote base, inventory-weighted liquidity flow and matching-enforced 1.5% sweep caps applied; 39 tests and build passed. After deployment all nine stocks traded and eight showed both directions in the initial observation; TG Energy did not show upticks, so no guarantee against trends.
 - [ ] Verify this AI correction through the signed-in chart — requesting-user session mint failed because no matching account; user sign-in in preview is needed. Public login checked without runtime errors.

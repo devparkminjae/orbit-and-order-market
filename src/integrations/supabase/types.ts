@@ -756,6 +756,14 @@ export type Database = {
         Args: { p_currency: string; p_language: string }
         Returns: undefined
       }
+      shared_market_treemaps: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+          stock_ids: string[]
+        }[]
+      }
       stock_info: { Args: { p_stock: string }; Returns: Json }
       world_news_feed: { Args: never; Returns: Json }
     }

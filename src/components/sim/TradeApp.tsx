@@ -100,7 +100,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
     queryKey: ["info", sid],
     enabled: !!sid && tab === "info",
     refetchInterval: 6000,
-    queryFn: async () => (await supabase.rpc("stock_info", { p_stock: sid! })).data as { volume_24h: number; ceo: string | null; ceo_net_worth: number; total_shares: number } | null,
+    queryFn: async () => (await supabase.rpc("stock_info", { p_stock: sid! })).data as { volume_24h: number; ceo: string | null; ceo_net_worth: number | null; total_shares: number } | null,
   });
 
   useEffect(() => {
@@ -212,7 +212,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
         {tab === "info" && (
           <div className="grid gap-4 sm:grid-cols-3">
             <Stat label={t("volume24h")} value={money(Number(info.data?.volume_24h ?? 0))} />
-            <Stat label={`${t("ceoWorth")}${info.data?.ceo ? ` (${info.data.ceo})` : ""}`} value={money(Number(info.data?.ceo_net_worth ?? 0))} />
+            {info.data?.ceo_net_worth != null && <Stat label={`${t("ceoWorth")}${info.data.ceo ? ` (${info.data.ceo})` : ""}`} value={money(Number(info.data.ceo_net_worth))} />}
             <Stat label={t("totalShares")} value={fmtNum(Number(info.data?.total_shares ?? stock.total_shares))} />
           </div>
         )}

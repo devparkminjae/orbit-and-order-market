@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
-- Economic market is URL-backed; an authenticated read-only RPC aggregates trading totals and daily changes. Shared named treemaps use d3-hierarchy for market-cap areas; only an admin-validated PostgreSQL RPC saves constituents, players have read-only access. Never expose raw trades or modify AI.
+- Economic market uses URL state and read-only aggregate RPCs. Treemap base rows are creator-scoped; authenticated shared_market_treemaps exposes only id/name/stock_ids, and only admin-validated RPCs save names/constituents. Never expose raw trades or modify AI.
 - Load AdSense once after hydration so automatic ad DOM insertion cannot invalidate server-rendered React markup.
 - Chart indicators use existing candle read RPCs with nine preceding candles to warm up the exact ten-candle SMA from the visible range's start, including composite indices; traded quantities drive volume and no orders or prices are mutated.
 - World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.
@@ -30,5 +30,6 @@
 - UI strings live in src/lib/i18n.tsx as per-language rows aligned to one key list.
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
 - Authorization uses protected public.user_roles; signup metadata never grants roles, to prevent name-based privilege escalation.
-- Company logos use private owner-upload storage and signed trader-readable URLs, since public buckets are blocked by workspace policy.
+- Company logos use private owner-upload storage; signed reads permit the uploader or stock-linked photos only, keeping unpublished uploads private.
+- stock_info requires authentication and returns owner wealth only to that owner; shared nickname wealth rankings remain separate by design.
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.

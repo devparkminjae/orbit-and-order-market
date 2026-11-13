@@ -253,6 +253,13 @@
       "when": 1794490472522,
       "tag": "0035_stop_ai_tick_price_chasing",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794535613798,
+      "tag": "0036_restrict_selected_private_market_reads",
+      "breakpoints": true
     }
   ]
 }

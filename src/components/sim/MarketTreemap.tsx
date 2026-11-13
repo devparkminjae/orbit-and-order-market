@@ -24,7 +24,7 @@ export function MarketTreemap({ stocks, metrics, onSelect, admin }: { stocks: Ma
   const saved = useQuery({
     queryKey: ["marketTreemaps"], refetchInterval: 6000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("market_treemaps").select("id,name,stock_ids").order("created_at");
+      const { data, error } = await supabase.rpc("shared_market_treemaps");
       if (error) throw error;
       return data ?? [];
     },
