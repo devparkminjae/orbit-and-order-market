@@ -29,7 +29,7 @@
 - Per-stock chart AI controls persist through an admin-validated RPC serialized with bot_tick; manual intent overrides automatic signals until stopped, reference-band boundary intent overrides manual intent, and matching rejects out-of-band fills involving either AI party while leaving player-only fills unrestricted. Never write prices directly.
 - UI strings live in src/lib/i18n.tsx as per-language rows aligned to one key list.
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
-- Authorization uses protected public.user_roles; signup metadata never grants roles, to prevent name-based privilege escalation.
+- Authorization uses protected public.user_roles; signup metadata and client account flags never grant roles. Administrator UI uses authenticated server role checks bound to the session user, and panel data is independently reauthorized on the server before delivery; database mutation checks remain mandatory because browser markup can always be edited locally.
 - Company logos use private owner-upload storage; signed reads permit the uploader or stock-linked photos only, keeping unpublished uploads private.
 - stock_info requires authentication and returns owner wealth only to that owner; shared nickname wealth rankings remain separate by design.
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.
