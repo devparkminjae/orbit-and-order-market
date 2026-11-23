@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Sweep all administrator entry points after the local-flag fix: reviewed every related screen, server action, live role/storage/news policy and background path; regular-user calls to 16 admin RPCs plus news publication and role insertion were denied. Shared index/treemap views stayed available; no additional rule violations found and no existing business records or settings changed.
+
 - [x] Replace client account administrator flags with authenticated server role checks across administrator UI; independently authorize panel data before delivery. Signed-in regular-user forged account/is_admin responses denied, real administrator panel verified, temporary role removed; eight tests passed and build OK.
 
 - [x] Let players choose the listing market directly: Global plus every ISO country (flag and player-language name) in both company listing and administrator stock issuance; unselected falls back to the detected country, and the server rejects anything else. 46 rule tests, build OK, and two test stocks stored KR and DE exactly as picked, then removed.
