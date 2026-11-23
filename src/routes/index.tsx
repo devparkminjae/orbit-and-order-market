@@ -50,10 +50,9 @@ function Index() {
   }, [uid, detectPlayerCountry]);
   const refreshAccount = useCallback(async () => {
     if (!uid) return;
-    const { data } = await supabase.from("accounts").select("*").eq("id", uid).maybeSingle();
+    const { data } = await supabase.from("accounts").select("id, username, cash, language, currency, country").eq("id", uid).maybeSingle();
     if (data) {
-      const { data: admin } = await supabase.rpc("is_admin", { _uid: uid });
-      setAccount({ ...data, cash: Number(data.cash), is_admin: admin === true } as Account);
+      setAccount({ ...data, cash: Number(data.cash) } as Account);
     }
   }, [uid]);
 

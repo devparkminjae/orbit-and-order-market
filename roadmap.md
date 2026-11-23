@@ -1,6 +1,6 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Replace client account administrator flags with authenticated server role checks across administrator UI; revalidate before returning panel data and verify regular-user local overrides cannot grant access.
+- [x] Replace client account administrator flags with authenticated server role checks across administrator UI; independently authorize panel data before delivery. Signed-in regular-user forged account/is_admin responses denied, real administrator panel verified, temporary role removed; eight tests passed and build OK.
 
 - [x] Let players choose the listing market directly: Global plus every ISO country (flag and player-language name) in both company listing and administrator stock issuance; unselected falls back to the detected country, and the server rejects anything else. 46 rule tests, build OK, and two test stocks stored KR and DE exactly as picked, then removed.
 - [x] Address selected private market access findings: stock_info wealth is owner-only, treemap base rows are creator-scoped with a safe shared listing RPC, and logo downloads are uploader-or-stock-linked. Live policies/grants and 18 focused tests passed; three findings marked fixed and four intentional shared market/news/index reads dismissed. Unselected findings untouched.

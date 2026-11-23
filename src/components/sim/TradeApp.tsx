@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useAdminAccess } from "@/hooks/use-admin-access";
+import { getAdminPanelData } from "@/lib/admin.functions";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,13 +26,14 @@ import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from './AiChartControls';
 
 export type Account = {
-  id: string; username: string; cash: number; is_admin: boolean; language: string | null; currency: string; country?: string | null;
+  id: string; username: string; cash: number; language: string | null; currency: string; country?: string | null;
 };
 type Stock = { id: string; symbol: string; name: string; logo_url: string | null; market: string; last_price: number; total_shares: number; delisted: boolean };
 
 
 export function TradeApp({ account, refreshAccount, view, marketSort, selectedStock }: { account: Account; refreshAccount: () => void; view: "trade" | "market"; marketSort: MarketSort; selectedStock?: string | undefined }) {
   const t = useT();
+  const isAdmin = useAdminAccess(account.id);
   const qc = useQueryClient();
   const cur = account.currency as Currency;
   const money = (n: number) => fmtMoney(n, cur);
@@ -60,7 +64,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
       return await Promise.all((data ?? []).map(async (s) => ({ ...s, logo_url: await companyLogoUrl(s.logo_url), last_price: Number(s.last_price) }))) as Stock[];
     },
   });
-  const listed = (stocks.data ?? []).filter((s) => !s.delisted || account.is_admin);
+  const listed = (stocks.data ?? []).filter((s) => !s.delisted || isAdmin);
   const stock = listed.find((s) => s.id === (selectedStock ?? stockId)) ?? listed[0];
   const sid = stock?.id;
 
@@ -134,16 +138,16 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
       {/* Top bar */}
       <header className="flex flex-wrap items-center gap-2 border-b py-3">
         <Button variant="outline" size="sm" onClick={() => setPlansOpen(true)} className="border-primary text-primary">
-          ★ {account.is_admin ? "PRO+ (Admin)" : t("pro")}
+          ★ {isAdmin ? "PRO+ (Admin)" : t("pro")}
         </Button>
         <div className="num mx-2 hidden text-sm font-bold tracking-widest text-primary sm:block">SISC</div>
         <Button asChild variant={view === "market" ? "default" : "secondary"} size="sm"><Link to="/" search={{ view: "market", sort: marketSort }}>🌐 {t("market")}</Link></Button>
         <WealthRankings currency={cur} userId={account.id} />
-        <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={account.is_admin} />
+        <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={isAdmin} />
         <WorldNewsButton />
         <Button asChild variant="ghost" size="sm"><Link to="/" search={{ view: "market", sort: marketSort }}>{t("search")}</Link></Button>
         <div className="ml-auto flex items-center gap-2">
-          <CompanyPanel account={account} onDone={refreshAll} onListed={(id) => { setStockId(id); setTab("chart"); refreshAll(); }} />
+          <CompanyPanel admin={isAdmin} account={account} onDone={refreshAll} onListed={(id) => { setStockId(id); setTab("chart"); refreshAll(); }} />
           <span className="num text-sm text-muted-foreground">{t("cash")} <b className="text-foreground">{money(account.cash)}</b></span>
           <span className="text-sm font-semibold">{account.username}</span>
           <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>{t("logout")}</Button>
@@ -164,7 +168,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
         <span className="flex items-center gap-1 text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-up" />{t("aiTraders")} ×{aiStatus.data?.active_count ?? "…"}</span>
       </div>
 
-      {view === "market" ? <EconomicMarket stocks={listed} sort={marketSort} search={search} onSearch={setSearch} onSelect={(id) => { setStockId(id); setTab("chart"); setSearch(""); }} money={money} admin={account.is_admin} /> : <>
+      {view === "market" ? <EconomicMarket stocks={listed} sort={marketSort} search={search} onSearch={setSearch} onSelect={(id) => { setStockId(id); setTab("chart"); setSearch(""); }} money={money} admin={isAdmin} /> : <>
       {/* Stock header */}
       <section className="flex flex-wrap items-end gap-4 py-5">
         <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-card text-sm font-bold text-primary">
@@ -182,7 +186,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
 
       {/* Tabs */}
       <nav className="flex gap-1 border-b">
-        {(["chart", "book", "news", "info", ...(account.is_admin ? ["admin"] : [])] as const).map((k) => (
+        {(["chart", "book", "news", "info", ...(isAdmin ? ["admin"] : [])] as const).map((k) => (
           <button key={k} onClick={() => setTab(k as typeof tab)}
             className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${tab === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {t(k === "book" ? "orderbook" : (k as "chart"))}
@@ -200,8 +204,8 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
                   {t(r === "3h" ? "range3h" : "range1d")}
                 </Button>
               ))}
-              {account.is_admin && <AiChartControls key={stock.id} stockId={stock.id} currency={cur} disabled={stock.delisted} />}
-              <span className={`${account.is_admin ? 'basis-full text-right' : 'ml-auto'} self-center text-xs text-muted-foreground`}>
+              {isAdmin && <AiChartControls key={stock.id} stockId={stock.id} currency={cur} disabled={stock.delisted} />}
+              <span className={`${isAdmin ? 'basis-full text-right' : 'ml-auto'} self-center text-xs text-muted-foreground`}>
                 {range === "3h" ? "30 × 6m" : "10 × 1d"}
               </span>
             </div>
@@ -216,7 +220,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
             <Stat label={t("totalShares")} value={fmtNum(Number(info.data?.total_shares ?? stock.total_shares))} />
           </div>
         )}
-        {tab === "admin" && account.is_admin && <AdminPanel stock={stock} stocks={stocks.data ?? []} onDone={refreshAll} />}
+        {tab === "admin" && isAdmin && <AdminPanel key={account.id} userId={account.id} stock={stock} stocks={stocks.data ?? []} onDone={refreshAll} />}
       </div>
 
       {/* My open orders */}
@@ -392,12 +396,20 @@ function OrderForm({ side, stock, money, cur, onDone, max, cash }: {
   );
 }
 
-function AdminPanel({ stock, stocks, onDone }: { stock: Stock; stocks: Stock[]; onDone: () => void }) {
+function AdminPanel({ userId, stock, stocks, onDone }: { userId: string; stock: Stock; stocks: Stock[]; onDone: () => void }) {
   const t = useT();
+  const loadPanel = useServerFn(getAdminPanelData);
   const news = useQuery({
-    queryKey: ["adminNews"],
-    queryFn: async () => (await supabase.from("news").select("*").order("created_at", { ascending: false }).limit(50)).data ?? [],
+    queryKey: ["adminPanel", userId],
+    queryFn: () => loadPanel(),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchOnMount: "always",
+    refetchInterval: 30_000,
   });
+  if (news.isError) return <p className="text-destructive">{t("actionFailed")}</p>;
+  if (!news.data || news.data.userId !== userId) return <p className="text-muted-foreground">{t("loading")}</p>;
   return (
     <div className="space-y-6">
       <AiControls onDone={onDone} />
@@ -405,7 +417,7 @@ function AdminPanel({ stock, stocks, onDone }: { stock: Stock; stocks: Stock[]; 
       <AdminIssueMore stock={stock} onDone={onDone} />
       <WorldNewsPublisher stocks={stocks} onDone={onDone} />
       <ul className="divide-y">
-        {(news.data ?? []).map((n) => (
+        {(news.data.news).map((n) => (
           <li key={n.id} className="flex items-center gap-2 py-2 text-sm">
             <span className="flex-1">{n.title}</span>
             <Button size="sm" variant="outline" onClick={async () => {
