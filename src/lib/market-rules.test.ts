@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LISTING_MARKETS, MARKET_WINDOW_SECONDS, MARKET_CHANGE_SECONDS, defaultListingMarket, isListingMarket, marketLabel, sortMarketStocks, marketShares, marketTiles } from "./market-rules";
+import { COUNTRY_CODES, regionName } from "./countries";
 
 const stocks = [
   { id: "a", name: "A", market: "USA" },
@@ -36,26 +37,37 @@ describe("market-cap share treemap", () => {
 });
 
 describe("listing market choice", () => {
-  it("offers exactly the four markets the database accepts", () => expect(LISTING_MARKETS).toEqual(["GLOBAL", "USA", "KOR", "JPN"]));
-  it("rejects markets outside the four", () => {
-    expect(isListingMarket("KOR")).toBe(true);
+  it("offers Global plus every country code", () => {
+    expect(LISTING_MARKETS[0]).toBe("GLOBAL");
+    expect(LISTING_MARKETS.length).toBe(COUNTRY_CODES.length + 1);
+    expect(LISTING_MARKETS).toContain("KR");
+    expect(LISTING_MARKETS).toContain("DE");
+  });
+  it("accepts Global and two-letter country codes only", () => {
+    expect(isListingMarket("GLOBAL")).toBe(true);
+    expect(isListingMarket("KR")).toBe(true);
+    expect(isListingMarket("DE")).toBe(true);
+    expect(isListingMarket("KOR")).toBe(false);
     expect(isListingMarket("MARS")).toBe(false);
+    expect(isListingMarket("XX")).toBe(false);
     expect(isListingMarket(null)).toBe(false);
     expect(isListingMarket(undefined)).toBe(false);
   });
-  it("suggests the market of the detected country", () => {
-    expect(defaultListingMarket("US")).toBe("USA");
-    expect(defaultListingMarket("KR")).toBe("KOR");
-    expect(defaultListingMarket("JP")).toBe("JPN");
+  it("suggests the detected country's own market", () => {
+    expect(defaultListingMarket("US")).toBe("US");
+    expect(defaultListingMarket("KR")).toBe("KR");
+    expect(defaultListingMarket("DE")).toBe("DE");
   });
-  it("suggests Global when the country is unknown or elsewhere", () => {
+  it("suggests Global when the country is unknown", () => {
     expect(defaultListingMarket(null)).toBe("GLOBAL");
     expect(defaultListingMarket(undefined)).toBe("GLOBAL");
-    expect(defaultListingMarket("DE")).toBe("GLOBAL");
+    expect(defaultListingMarket("XX")).toBe("GLOBAL");
+    expect(defaultListingMarket("KOR")).toBe("GLOBAL");
   });
-  it("names the four markets and shows unknown stored values as they are", () => {
-    expect(marketLabel("KOR")).toBe("Korea Major");
+  it("names markets for headers and shows unknown stored values as they are", () => {
     expect(marketLabel("GLOBAL")).toBe("Global Major");
-    expect(marketLabel("DE")).toBe("DE");
+    expect(marketLabel("KR")).toBe("South Korea Major");
+    expect(marketLabel("KOR")).toBe("Korea Major");
+    expect(marketLabel("XX")).toBe("XX");
   });
 });

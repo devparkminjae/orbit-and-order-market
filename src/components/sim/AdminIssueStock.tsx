@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { validListing } from '@/lib/company-rules';
-import { LISTING_MARKETS, defaultListingMarket, marketLabel, type ListingMarket } from '@/lib/market-rules';
+import { GLOBAL_MARKET, defaultListingMarket, type ListingMarket } from '@/lib/market-rules';
+import { COUNTRY_CODES, regionName } from '@/lib/countries';
+import { countryFlag } from '@/lib/country-flag';
+import { LangContext } from '@/lib/i18n';
 
 export function AdminIssueStock({ onDone }: { onDone: () => void }) {
+  const lang = useContext(LangContext);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('1');
   const [shares, setShares] = useState('100000');
@@ -41,8 +45,9 @@ export function AdminIssueStock({ onDone }: { onDone: () => void }) {
         <input className="w-full rounded border bg-background px-2 py-1" type="number" min="100000" value={shares} onChange={e => setShares(e.target.value)} placeholder="주식 수" />
       </div>
       <label className="block space-y-1 text-sm">상장 시장
-        <select aria-label="상장 시장" value={market} onChange={e => setMarket(e.target.value as ListingMarket)} className="w-full rounded border bg-background px-2 py-1">
-          {LISTING_MARKETS.map(m => <option key={m} value={m}>{marketLabel(m)}</option>)}
+        <select aria-label="상장 시장" value={market} onChange={e => setMarket(e.target.value as ListingMarket)} className="max-h-48 w-full rounded border bg-background px-2 py-1">
+          <option value={GLOBAL_MARKET}>{countryFlag(null)} 글로벌</option>
+          {COUNTRY_CODES.map(c => <option key={c} value={c}>{countryFlag(c)} {regionName(c, lang)}</option>)}
         </select>
       </label>
       <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)} />

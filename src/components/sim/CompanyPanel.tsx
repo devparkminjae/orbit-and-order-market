@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Building2, Plus, Shirt, Monitor, Truck, Rocket, Upload, Package, TrendingUp } from 'lucide-react';
@@ -7,16 +7,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useT, type TKey } from '@/lib/i18n';
+import { useT, LangContext, type TKey } from '@/lib/i18n';
 import { PRODUCTS, purchaseProbability, validListing } from '@/lib/company-rules';
-import { LISTING_MARKETS, MARKET_NAME_KEYS, defaultListingMarket, marketLabel, type ListingMarket } from '@/lib/market-rules';
+import { GLOBAL_MARKET, defaultListingMarket, marketLabel, type ListingMarket } from '@/lib/market-rules';
+import { COUNTRY_CODES, regionName } from '@/lib/countries';
+import { countryFlag } from '@/lib/country-flag';
 import { RATES, fmtMoney, fmtNum, type Currency } from '@/lib/money';
 import { companyLogoUrl } from '@/lib/company-media';
 import { detectCountry } from '@/lib/country.functions';
 import type { Account } from './TradeApp';
 
 export function CompanyPanel({ account, onDone, onListed }: { account: Account; onDone: () => void; onListed: (id: string) => void }) {
-  const t = useT(); const qc = useQueryClient(); const cur = account.currency as Currency;
+  const t = useT(); const qc = useQueryClient(); const cur = account.currency as Currency; const lang = useContext(LangContext);
   const money = (n: number) => fmtMoney(n, cur);
   const [open, setOpen] = useState(false); const [name, setName] = useState('');
   const [file, setFile] = useState<File | null>(null); const [preview, setPreview] = useState<string | null>(null);
@@ -109,7 +111,7 @@ export function CompanyPanel({ account, onDone, onListed }: { account: Account; 
           <section className="border-t pt-4"><h3 className="mb-3 flex items-center gap-2 font-semibold"><TrendingUp className="size-4" />{t('listStock')}</h3>
             {company.data.stock_id ? <Button variant="outline" onClick={() => { if(company.data?.stock_id) onListed(company.data.stock_id); setOpen(false); }}>{company.data.name} · {t('listed')}</Button> : <>
               <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm">{t('issuePrice')} ({cur})<Input aria-label={t('issuePrice')} type="number" min={.1*RATES[cur]} step="any" value={issuePrice} onChange={e => setIssuePrice(e.target.value)} /></label><label className="space-y-1 text-sm">{t('issueShares')}<Input aria-label={t('issueShares')} type="number" min={100000} step={1} value={issueShares} onChange={e => setIssueShares(e.target.value)} /></label></div>
-              <label className="mt-3 block space-y-1 text-sm">{t('countryMarket')}<select aria-label={t('countryMarket')} value={market} onChange={e => { setMarketChosen(true); setMarket(e.target.value as ListingMarket); }} className="w-full rounded border bg-card px-2 py-1">{LISTING_MARKETS.map(m => <option key={m} value={m}>{t(MARKET_NAME_KEYS[m] as TKey)}</option>)}</select></label>
+              <label className="mt-3 block space-y-1 text-sm">{t('countryMarket')}<select aria-label={t('countryMarket')} value={market} onChange={e => { setMarketChosen(true); setMarket(e.target.value as ListingMarket); }} className="max-h-48 w-full rounded border bg-card px-2 py-1"><option value={GLOBAL_MARKET}>{countryFlag(null)} {t('marketGlobal')}</option>{COUNTRY_CODES.map(c => <option key={c} value={c}>{countryFlag(c)} {regionName(c, lang)}</option>)}</select></label>
               <p className="my-3 text-xs text-muted-foreground">{t('listingMinimum')}</p>
               <Button disabled={busy || !validListing(Number(issuePrice)/RATES[cur],Number(issueShares))} onClick={() => run(async () => { const {data,error} = await supabase.rpc('list_company',{p_price:Number(issuePrice)/RATES[cur],p_shares:Number(issueShares),p_market:market}); if(error) throw error; toast.success(t('listingDone')); if(data) onListed(data); })}>{t('listStock')}</Button>
             </>}

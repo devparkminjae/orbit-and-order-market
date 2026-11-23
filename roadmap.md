@@ -1,5 +1,6 @@
 # SISC Mock Exchange Roadmap
 
+- [x] Let players choose the listing market directly: Global plus every ISO country (flag and player-language name) in both company listing and administrator stock issuance; unselected falls back to the detected country, and the server rejects anything else. 46 rule tests, build OK, and two test stocks stored KR and DE exactly as picked, then removed.
 - [x] Address selected private market access findings: stock_info wealth is owner-only, treemap base rows are creator-scoped with a safe shared listing RPC, and logo downloads are uploader-or-stock-linked. Live policies/grants and 18 focused tests passed; three findings marked fixed and four intentional shared market/news/index reads dismissed. Unselected findings untouched.
 - [ ] Enable leaked-password protection in More → Users → Auth settings → Email → Password HIBP check. Hosted diagnostics do not expose the other required auth switches, so they could not be safely preserved through configure_auth; the selected password finding remains active for manual action.
 

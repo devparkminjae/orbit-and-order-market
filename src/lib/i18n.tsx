@@ -33,7 +33,7 @@ const K = [
   "dailyChange", "marketShare", "clearSelection",
   "treemap", "createTreemap", "treemapName", "saveTreemap", "treemapSaved",
   "aiPriceUp", "aiPriceDown", "aiDirectionStop", "aiReference", "aiBandClear",
-  "marketGlobal", "marketUsa", "marketKorea", "marketJapan",
+  "marketGlobal",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -182,14 +182,14 @@ const aiStockControlRows: Record<Lang, string[]> = {
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiStockControlRows[lang]);
 
 const marketNameRows: Record<Lang, string[]> = {
-  ko: ["글로벌", "미국", "한국", "일본"],
-  en: ["Global", "USA", "Korea", "Japan"],
-  ja: ["グローバル", "米国", "韓国", "日本"],
-  zh: ["全球", "美国", "韩国", "日本"],
-  fr: ["Global", "États-Unis", "Corée", "Japon"],
-  ru: ["Глобальный", "США", "Корея", "Япония"],
-  nl: ["Globaal", "Verenigde Staten", "Zuid-Korea", "Japan"],
-  el: ["Παγκόσμια", "ΗΠΑ", "Νότια Κορέα", "Ιαπωνία"],
+  ko: ["글로벌"],
+  en: ["Global"],
+  ja: ["グローバル"],
+  zh: ["全球"],
+  fr: ["Global"],
+  ru: ["Глобальный"],
+  nl: ["Globaal"],
+  el: ["Παγκόσμια"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...marketNameRows[lang]);
 
