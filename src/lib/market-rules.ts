@@ -5,6 +5,29 @@ export const MARKET_CHANGE_SECONDS = 24 * 60 * 60;
 export type MarketSort = "value" | "volume" | "rising" | "market";
 export type MarketMetric = { stock_id: string; trading_value: number; volume: number; change_pct: number };
 
+/** Markets a player can pick when listing a stock. */
+export const LISTING_MARKETS = ["GLOBAL", "USA", "KOR", "JPN"] as const;
+export type ListingMarket = (typeof LISTING_MARKETS)[number];
+export const MARKET_NAME_KEYS = { GLOBAL: "marketGlobal", USA: "marketUsa", KOR: "marketKorea", JPN: "marketJapan" } as const satisfies Record<ListingMarket, string>;
+const MARKET_LABELS: Record<ListingMarket, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
+
+export function isListingMarket(value: unknown): value is ListingMarket {
+  return typeof value === "string" && (LISTING_MARKETS as readonly string[]).includes(value);
+}
+
+/** English market name for stock headers; unknown historic values are shown as stored. */
+export function marketLabel(market: string) {
+  return isListingMarket(market) ? MARKET_LABELS[market] : market;
+}
+
+/** Market suggested from the server-detected country; players can still override it. */
+export function defaultListingMarket(country: string | null | undefined): ListingMarket {
+  if (country === "US") return "USA";
+  if (country === "KR") return "KOR";
+  if (country === "JP") return "JPN";
+  return "GLOBAL";
+}
+
 export function sortMarketStocks<T extends { id: string; name: string; market: string }>(stocks: T[], metrics: MarketMetric[], sort: MarketSort): T[] {
   const byId = new Map(metrics.map((row) => [row.stock_id, row]));
   return [...stocks].sort((a, b) => {

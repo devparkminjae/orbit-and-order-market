@@ -19,6 +19,7 @@ import { quickQuantity, positionProfit } from "@/lib/order-rules";
 import { WorldNewsButton, WorldNewsFeed, WorldNewsPublisher } from "./WorldNews";
 import { EconomicMarket } from "./EconomicMarket";
 import type { MarketSort } from "@/lib/market-rules";
+import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from './AiChartControls';
 
 export type Account = {
@@ -26,7 +27,6 @@ export type Account = {
 };
 type Stock = { id: string; symbol: string; name: string; logo_url: string | null; market: string; last_price: number; total_shares: number; delisted: boolean };
 
-const MARKET_LABEL: Record<string, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
 
 export function TradeApp({ account, refreshAccount, view, marketSort, selectedStock }: { account: Account; refreshAccount: () => void; view: "trade" | "market"; marketSort: MarketSort; selectedStock?: string | undefined }) {
   const t = useT();
@@ -171,7 +171,7 @@ export function TradeApp({ account, refreshAccount, view, marketSort, selectedSt
           {stock.logo_url ? <img src={stock.logo_url} alt="" className="h-full w-full rounded-lg object-cover" /> : stock.symbol.slice(0, 2)}
         </div>
         <div>
-          <div className="text-xs text-muted-foreground">{MARKET_LABEL[stock.market] ?? stock.market} {stock.delisted && `· ${t("delisted")}`}</div>
+          <div className="text-xs text-muted-foreground">{marketLabel(stock.market)} {stock.delisted && `· ${t("delisted")}`}</div>
           <h1 className="text-2xl font-bold">{stock.name} <span className="num text-sm text-muted-foreground">{stock.symbol}</span></h1>
         </div>
         <div className="ml-auto text-right">

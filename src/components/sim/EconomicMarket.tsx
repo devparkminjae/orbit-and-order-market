@@ -6,11 +6,10 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { fmtNum } from "@/lib/money";
-import { sortMarketStocks, type MarketSort, type MarketMetric } from "@/lib/market-rules";
+import { sortMarketStocks, marketLabel, type MarketSort, type MarketMetric } from "@/lib/market-rules";
 import { MarketTreemap } from "./MarketTreemap";
 
 type StockRow = { id: string; name: string; symbol: string; market: string; logo_url: string | null; last_price: number; total_shares: number; delisted: boolean };
-const marketLabel: Record<string, string> = { GLOBAL: "Global Major", USA: "USA Major", KOR: "Korea Major", JPN: "Japan Major" };
 
 export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money, admin }: {
   stocks: StockRow[]; sort: MarketSort; search: string; onSearch: (value: string) => void; onSelect: (id: string) => void; money: (value: number) => string; admin: boolean;
@@ -57,7 +56,7 @@ export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money
                       <span className={`num text-xs sm:text-sm ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted-foreground"}`}>{change > 0 ? "+" : ""}{change.toFixed(2)}%</span>
                       <span className="num text-xs sm:text-sm">{money(stock.last_price)}</span>
                     </span>
-                    <span className="mt-1 flex flex-wrap justify-between gap-1 text-xs text-muted-foreground"><span>{marketLabel[stock.market] ?? stock.market}</span>{sort === "value" ? <span className="num">{t("tradingValue")} {money(metric?.trading_value ?? 0)}</span> : sort === "volume" ? <span className="num">{t("chartVolume")} {fmtNum(metric?.volume ?? 0)}</span> : null}</span>
+                    <span className="mt-1 flex flex-wrap justify-between gap-1 text-xs text-muted-foreground"><span>{marketLabel(stock.market)}</span>{sort === "value" ? <span className="num">{t("tradingValue")} {money(metric?.trading_value ?? 0)}</span> : sort === "volume" ? <span className="num">{t("chartVolume")} {fmtNum(metric?.volume ?? 0)}</span> : null}</span>
                   </span>
                   <ArrowRight className="hidden text-muted-foreground sm:block" />
                 </Link>

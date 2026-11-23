@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARKET_WINDOW_SECONDS, MARKET_CHANGE_SECONDS, sortMarketStocks, marketShares, marketTiles } from "./market-rules";
+import { LISTING_MARKETS, MARKET_WINDOW_SECONDS, MARKET_CHANGE_SECONDS, defaultListingMarket, isListingMarket, marketLabel, sortMarketStocks, marketShares, marketTiles } from "./market-rules";
 
 const stocks = [
   { id: "a", name: "A", market: "USA" },
@@ -32,5 +32,30 @@ describe("market-cap share treemap", () => {
   it("handles an empty selection and zero capitalization", () => {
     expect(marketTiles([], 1000, 600)).toEqual([]);
     expect(marketShares([{ id: "zero", name: "Zero", total_shares: 0, last_price: 2 }])).toEqual([]);
+  });
+});
+
+describe("listing market choice", () => {
+  it("offers exactly the four markets the database accepts", () => expect(LISTING_MARKETS).toEqual(["GLOBAL", "USA", "KOR", "JPN"]));
+  it("rejects markets outside the four", () => {
+    expect(isListingMarket("KOR")).toBe(true);
+    expect(isListingMarket("MARS")).toBe(false);
+    expect(isListingMarket(null)).toBe(false);
+    expect(isListingMarket(undefined)).toBe(false);
+  });
+  it("suggests the market of the detected country", () => {
+    expect(defaultListingMarket("US")).toBe("USA");
+    expect(defaultListingMarket("KR")).toBe("KOR");
+    expect(defaultListingMarket("JP")).toBe("JPN");
+  });
+  it("suggests Global when the country is unknown or elsewhere", () => {
+    expect(defaultListingMarket(null)).toBe("GLOBAL");
+    expect(defaultListingMarket(undefined)).toBe("GLOBAL");
+    expect(defaultListingMarket("DE")).toBe("GLOBAL");
+  });
+  it("names the four markets and shows unknown stored values as they are", () => {
+    expect(marketLabel("KOR")).toBe("Korea Major");
+    expect(marketLabel("GLOBAL")).toBe("Global Major");
+    expect(marketLabel("DE")).toBe("DE");
   });
 });

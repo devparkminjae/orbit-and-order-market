@@ -579,6 +579,7 @@ export type Database = {
       admin_issue_stock: {
         Args: {
           p_logo_path?: string
+          p_market?: string
           p_name: string
           p_price: number
           p_shares: number
@@ -683,7 +684,7 @@ export type Database = {
       }
       is_admin: { Args: { _uid: string }; Returns: boolean }
       list_company: {
-        Args: { p_price: number; p_shares: number }
+        Args: { p_market?: string; p_price: number; p_shares: number }
         Returns: string
       }
       order_book: {

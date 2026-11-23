@@ -33,6 +33,7 @@ const K = [
   "dailyChange", "marketShare", "clearSelection",
   "treemap", "createTreemap", "treemapName", "saveTreemap", "treemapSaved",
   "aiPriceUp", "aiPriceDown", "aiDirectionStop", "aiReference", "aiBandClear",
+  "marketGlobal", "marketUsa", "marketKorea", "marketJapan",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -179,6 +180,18 @@ const aiStockControlRows: Record<Lang, string[]> = {
   el: ['Κατεύθυνση αγοράς AI', 'Κατεύθυνση πώλησης AI', 'Παύση κατεύθυνσης AI', 'Τιμή αναφοράς AI', 'Άρση ορίων τιμής'],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...aiStockControlRows[lang]);
+
+const marketNameRows: Record<Lang, string[]> = {
+  ko: ["글로벌", "미국", "한국", "일본"],
+  en: ["Global", "USA", "Korea", "Japan"],
+  ja: ["グローバル", "米国", "韓国", "日本"],
+  zh: ["全球", "美国", "韩国", "日本"],
+  fr: ["Global", "États-Unis", "Corée", "Japon"],
+  ru: ["Глобальный", "США", "Корея", "Япония"],
+  nl: ["Globaal", "Verenigde Staten", "Zuid-Korea", "Japan"],
+  el: ["Παγκόσμια", "ΗΠΑ", "Νότια Κορέα", "Ιαπωνία"],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...marketNameRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

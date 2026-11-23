@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { validListing } from '@/lib/company-rules';
+import { LISTING_MARKETS, defaultListingMarket, marketLabel, type ListingMarket } from '@/lib/market-rules';
 
 export function AdminIssueStock({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('1');
   const [shares, setShares] = useState('100000');
+  const [market, setMarket] = useState<ListingMarket>(defaultListingMarket(null));
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -23,7 +25,7 @@ export function AdminIssueStock({ onDone }: { onDone: () => void }) {
         const up = await supabase.storage.from('company-logos').upload(path, file);
         if (up.error) throw up.error;
       }
-      const { error } = await supabase.rpc('admin_issue_stock' as never, { p_name: name.trim(), p_price: p, p_shares: q, p_logo_path: path } as never);
+      const { error } = await supabase.rpc('admin_issue_stock' as never, { p_name: name.trim(), p_price: p, p_shares: q, p_logo_path: path, p_market: market } as never);
       if (error) throw error;
       toast.success('주식 발행 완료');
       setName(''); setFile(null); onDone();
@@ -38,6 +40,11 @@ export function AdminIssueStock({ onDone }: { onDone: () => void }) {
         <input className="w-full rounded border bg-background px-2 py-1" type="number" step="0.1" min="0.1" value={price} onChange={e => setPrice(e.target.value)} placeholder="주당 가격 $" />
         <input className="w-full rounded border bg-background px-2 py-1" type="number" min="100000" value={shares} onChange={e => setShares(e.target.value)} placeholder="주식 수" />
       </div>
+      <label className="block space-y-1 text-sm">상장 시장
+        <select aria-label="상장 시장" value={market} onChange={e => setMarket(e.target.value as ListingMarket)} className="w-full rounded border bg-background px-2 py-1">
+          {LISTING_MARKETS.map(m => <option key={m} value={m}>{marketLabel(m)}</option>)}
+        </select>
+      </label>
       <input type="file" accept="image/*" onChange={e => setFile(e.target.files?.[0] ?? null)} />
       <button disabled={busy} onClick={issue} className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50">발행하기</button>
     </div>

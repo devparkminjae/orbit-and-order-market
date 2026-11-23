@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useT, type TKey } from '@/lib/i18n';
 import { PRODUCTS, purchaseProbability, validListing } from '@/lib/company-rules';
+import { LISTING_MARKETS, MARKET_NAME_KEYS, defaultListingMarket, marketLabel, type ListingMarket } from '@/lib/market-rules';
 import { RATES, fmtMoney, fmtNum, type Currency } from '@/lib/money';
 import { companyLogoUrl } from '@/lib/company-media';
 import { detectCountry } from '@/lib/country.functions';
@@ -24,6 +25,8 @@ export function CompanyPanel({ account, onDone, onListed }: { account: Account; 
   const [price, setPrice] = useState(String(2.2 * RATES[cur]));
   const [issuePrice, setIssuePrice] = useState(String(RATES[cur])); const [issueShares, setIssueShares] = useState('100000');
   const [country, setCountry] = useState<string | null>(account.country ?? null);
+  const [market, setMarket] = useState<ListingMarket>(defaultListingMarket(account.country));
+  const [marketChosen, setMarketChosen] = useState(false);
   const detect = useServerFn(detectCountry);
   const company = useQuery({ queryKey: ['company', account.id], queryFn: async () => {
     const { data, error } = await supabase.from('companies').select('*').eq('owner_id', account.id).maybeSingle();
@@ -46,6 +49,7 @@ export function CompanyPanel({ account, onDone, onListed }: { account: Account; 
     const url = URL.createObjectURL(file); setPreview(url); return () => URL.revokeObjectURL(url);
   }, [file]);
   useEffect(() => { if (open && account.is_admin) detect().then(setCountry).catch(() => setCountry(null)); }, [open, account.is_admin, detect]);
+  useEffect(() => { if (!marketChosen) setMarket(defaultListingMarket(country)); }, [country, marketChosen]);
   useEffect(() => { const p = PRODUCTS.find(p => p.id === productId); if (p) setPrice(String(Number((p.cost * 1.1 * RATES[cur]).toFixed(4)))); setIssuePrice(String(RATES[cur])); }, [cur, productId]);
   const product = PRODUCTS.find(p => p.id === productId) ?? PRODUCTS[0];
   const held = Number(inventory.data?.find(i => i.product === product.id)?.qty ?? 0);
@@ -70,7 +74,6 @@ export function CompanyPanel({ account, onDone, onListed }: { account: Account; 
       toast.success(t('companyDone')); setFile(null);
     });
   }
-  const market = country ? ({ US: 'USA', KR: 'Korea', JP: 'Japan' }[country] ?? country) + ' Major' : 'Global Major';
   return <>
     <Button variant="outline" size="sm" disabled={company.isPending} onClick={() => setOpen(true)} aria-label={company.data?.name ?? t('foundCompany')}>
       {company.data ? <Building2 className="size-4" /> : <Plus className="size-4" />}<span className="max-w-36 truncate">{company.data?.name ?? t('foundCompany')}</span>
@@ -86,7 +89,7 @@ export function CompanyPanel({ account, onDone, onListed }: { account: Account; 
           }} /></label>
           <Button type="submit" disabled={busy}><Building2 className="size-4" />{t('foundCompany')}</Button>
         </form> : <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"><span className="num text-sm">{t('cash')} {money(account.cash)}</span><span className="text-xs text-muted-foreground">{t('countryMarket')}: {market}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"><span className="num text-sm">{t('cash')} {money(account.cash)}</span><span className="text-xs text-muted-foreground">{t('countryMarket')}: {marketLabel(market)}</span></div>
           <section>
             <h3 className="mb-3 flex items-center gap-2 font-semibold"><Package className="size-4" />{t('production')}</h3>
             <div className="mb-3 flex flex-wrap gap-2">{[{ id:'clothing', Icon:Shirt },{ id:'electronics', Icon:Monitor },{ id:'vehicles', Icon:Truck },{ id:'space', Icon:Rocket }].map(({id,Icon}) => <Button key={id} size="sm" variant={category === id ? 'default' : 'secondary'} onClick={() => {
@@ -106,8 +109,9 @@ export function CompanyPanel({ account, onDone, onListed }: { account: Account; 
           <section className="border-t pt-4"><h3 className="mb-3 flex items-center gap-2 font-semibold"><TrendingUp className="size-4" />{t('listStock')}</h3>
             {company.data.stock_id ? <Button variant="outline" onClick={() => { if(company.data?.stock_id) onListed(company.data.stock_id); setOpen(false); }}>{company.data.name} · {t('listed')}</Button> : <>
               <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm">{t('issuePrice')} ({cur})<Input aria-label={t('issuePrice')} type="number" min={.1*RATES[cur]} step="any" value={issuePrice} onChange={e => setIssuePrice(e.target.value)} /></label><label className="space-y-1 text-sm">{t('issueShares')}<Input aria-label={t('issueShares')} type="number" min={100000} step={1} value={issueShares} onChange={e => setIssueShares(e.target.value)} /></label></div>
-              <p className="my-3 text-xs text-muted-foreground">{t('listingMinimum')} · {market}</p>{!country && <p className="mb-3 text-xs text-muted-foreground">{t('globalFallback')}</p>}
-              <Button disabled={busy || !validListing(Number(issuePrice)/RATES[cur],Number(issueShares))} onClick={() => run(async () => { const {data,error} = await supabase.rpc('list_company',{p_price:Number(issuePrice)/RATES[cur],p_shares:Number(issueShares)}); if(error) throw error; toast.success(t('listingDone')); if(data) onListed(data); })}>{t('listStock')}</Button>
+              <label className="mt-3 block space-y-1 text-sm">{t('countryMarket')}<select aria-label={t('countryMarket')} value={market} onChange={e => { setMarketChosen(true); setMarket(e.target.value as ListingMarket); }} className="w-full rounded border bg-card px-2 py-1">{LISTING_MARKETS.map(m => <option key={m} value={m}>{t(MARKET_NAME_KEYS[m] as TKey)}</option>)}</select></label>
+              <p className="my-3 text-xs text-muted-foreground">{t('listingMinimum')}</p>
+              <Button disabled={busy || !validListing(Number(issuePrice)/RATES[cur],Number(issueShares))} onClick={() => run(async () => { const {data,error} = await supabase.rpc('list_company',{p_price:Number(issuePrice)/RATES[cur],p_shares:Number(issueShares),p_market:market}); if(error) throw error; toast.success(t('listingDone')); if(data) onListed(data); })}>{t('listStock')}</Button>
             </>}
           </section>
           <section className="border-t pt-4"><h3 className="mb-2 font-semibold">{t('salesHistory')}</h3>{sales.data?.length ? <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead className="text-muted-foreground"><tr><th className="py-2">{t('name')}</th><th>{t('soldQty')}</th><th>{t('revenue')}</th></tr></thead><tbody>{sales.data.map(s => <tr key={s.id} className="border-t"><td className="py-2">{t(s.product as TKey)}<div className="text-muted-foreground">{new Date(s.created_at).toLocaleString()}</div></td><td className="num">{fmtNum(s.sold)} / {fmtNum(s.offered)}</td><td className="num">{money(Number(s.revenue))}</td></tr>)}</tbody></table></div> : <p className="text-sm text-muted-foreground">{t('empty')}</p>}</section>

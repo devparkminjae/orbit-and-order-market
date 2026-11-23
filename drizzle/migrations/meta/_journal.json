@@ -260,6 +260,13 @@
       "when": 1794535613798,
       "tag": "0036_restrict_selected_private_market_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1795402144305,
+      "tag": "0037_choose_listing_market",
+      "breakpoints": true
     }
   ]
 }
