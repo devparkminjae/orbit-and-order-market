@@ -34,6 +34,7 @@ const K = [
   "treemap", "createTreemap", "treemapName", "saveTreemap", "treemapSaved",
   "aiPriceUp", "aiPriceDown", "aiDirectionStop", "aiReference", "aiBandClear",
   "marketGlobal",
+  "accountManage", "resetPassword", "newPassword", "confirmPassword", "passwordResetDone", "passwordMismatch", "previousPage", "nextPage",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -192,6 +193,18 @@ const marketNameRows: Record<Lang, string[]> = {
   el: ["Παγκόσμια"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...marketNameRows[lang]);
+
+const accountRows: Record<Lang, string[]> = {
+  ko: ['계정 관리', '비밀번호 재설정', '새 비밀번호', '새 비밀번호 확인', '비밀번호를 재설정했습니다', '비밀번호가 일치하지 않습니다', '이전 페이지', '다음 페이지'],
+  en: ['Account management', 'Reset password', 'New password', 'Confirm password', 'Password reset complete', 'Passwords do not match', 'Previous page', 'Next page'],
+  ja: ['アカウント管理', 'パスワード再設定', '新しいパスワード', 'パスワード確認', 'パスワードを再設定しました', 'パスワードが一致しません', '前のページ', '次のページ'],
+  zh: ['账户管理', '重置密码', '新密码', '确认密码', '密码已重置', '密码不一致', '上一页', '下一页'],
+  fr: ['Gestion des comptes', 'Réinitialiser le mot de passe', 'Nouveau mot de passe', 'Confirmer', 'Mot de passe réinitialisé', 'Les mots de passe diffèrent', 'Page précédente', 'Page suivante'],
+  ru: ['Управление аккаунтами', 'Сбросить пароль', 'Новый пароль', 'Повторите пароль', 'Пароль изменён', 'Пароли не совпадают', 'Предыдущая страница', 'Следующая страница'],
+  nl: ['Accountbeheer', 'Wachtwoord resetten', 'Nieuw wachtwoord', 'Wachtwoord bevestigen', 'Wachtwoord gereset', 'Wachtwoorden komen niet overeen', 'Vorige pagina', 'Volgende pagina'],
+  el: ['Διαχείριση λογαριασμών', 'Επαναφορά κωδικού', 'Νέος κωδικός', 'Επιβεβαίωση κωδικού', 'Ο κωδικός άλλαξε', 'Οι κωδικοί διαφέρουν', 'Προηγούμενη σελίδα', 'Επόμενη σελίδα'],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...accountRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Reset the existing admin password securely and add server-authorized player account search/listing and password resets in the administrator panel.
+
 - [x] Sweep all administrator entry points after the local-flag fix: reviewed every related screen, server action, live role/storage/news policy and background path; regular-user calls to 16 admin RPCs plus news publication and role insertion were denied. Shared index/treemap views stayed available; no additional rule violations found and no existing business records or settings changed.
 
 - [x] Replace client account administrator flags with authenticated server role checks across administrator UI; independently authorize panel data before delivery. Signed-in regular-user forged account/is_admin responses denied, real administrator panel verified, temporary role removed; eight tests passed and build OK.

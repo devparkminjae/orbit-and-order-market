@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAdminAccess } from "@/hooks/use-admin-access";
 import { getAdminPanelData } from "@/lib/admin.functions";
+import { AdminAccounts } from './AdminAccounts';
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -412,6 +413,7 @@ function AdminPanel({ userId, stock, stocks, onDone }: { userId: string; stock: 
   if (!news.data || news.data.userId !== userId) return <p className="text-muted-foreground">{t("loading")}</p>;
   return (
     <div className="space-y-6">
+      <AdminAccounts userId={userId} />
       <AiControls onDone={onDone} />
       <AdminIssueStock onDone={onDone} />
       <AdminIssueMore stock={stock} onDone={onDone} />
