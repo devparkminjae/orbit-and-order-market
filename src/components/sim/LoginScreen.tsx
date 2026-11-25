@@ -28,29 +28,92 @@ export function LoginScreen() {
         password,
         options: { data: { username: n } },
       });
-      if (e2 || !data.session) setErr("이 이름의 비밀번호가 틀렸습니다 / Wrong password for this name");
+      if (e2 || !data.session)
+        setErr("이 이름의 비밀번호가 틀렸습니다 / Wrong password for this name");
     }
     setBusy(false);
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-8 shadow-2xl">
-        <div>
-          <div className="num text-xs tracking-[0.3em] text-primary">SISC · EXCHANGE</div>
-          <h1 className="mt-2 text-2xl font-bold">이제부터 사용할 이름과 비밀번호를 입력하시오</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Enter the name and password you'll use from now on.</p>
+    <main className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(28rem,0.65fr)]">
+      <section className="flex min-h-[48vh] flex-col bg-background text-foreground lg:min-h-dvh">
+        <header className="border-b border-foreground/20 px-7 py-7 sm:px-12 lg:px-16 xl:px-20">
+          <strong className="tracking-[-0.02em]">SISC EXCHANGE</strong>
+        </header>
+
+        <div className="flex flex-1 items-center px-7 py-20 sm:px-12 lg:px-16 xl:px-20">
+          <h1 className="max-w-4xl text-[2.75rem] font-bold leading-[0.98] tracking-[-0.04em] sm:text-7xl lg:text-[clamp(4rem,6.5vw,6rem)]">
+            <span className="whitespace-nowrap">모의주식 투자</span>{" "}
+            <span className="whitespace-nowrap">플랫폼</span>
+            <br />
+            <span className="text-primary">SISC</span>
+          </h1>
         </div>
-        <div className="space-y-3">
-          <Input placeholder="Name / 이름" value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" />
-          <Input type="password" placeholder="Password / 비밀번호" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
+      </section>
+
+      <form
+        onSubmit={submit}
+        className="flex min-h-[52vh] flex-col justify-center bg-background px-7 py-12 sm:px-12 sm:py-16 lg:min-h-dvh lg:border-l lg:px-16 xl:px-20"
+      >
+        <div className="mx-auto w-full max-w-md">
+          <div className="mb-10 border-b-2 border-foreground pb-5 sm:mb-14">
+            <h2 className="text-3xl font-bold tracking-[-0.03em]">ENTER</h2>
+          </div>
+
+          <div className="space-y-8 sm:space-y-9">
+            <div className="space-y-2">
+              <label htmlFor="player-name" className="font-semibold">
+                이름 · Name
+              </label>
+              <Input
+                id="player-name"
+                placeholder="2–24 characters"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="username"
+                minLength={2}
+                maxLength={24}
+                required
+                className="h-12 border-foreground bg-card px-4"
+              />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="player-password" className="font-semibold">
+                비밀번호 · Password
+              </label>
+              <Input
+                id="player-password"
+                type="password"
+                placeholder="4+ characters"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                autoComplete="current-password"
+                minLength={4}
+                maxLength={64}
+                required
+                className="h-12 border-foreground bg-card px-4"
+              />
+            </div>
+          </div>
+
+          {err && (
+            <p
+              role="alert"
+              className="mt-5 border border-destructive bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+            >
+              {err}
+            </p>
+          )}
+          <Button
+            type="submit"
+            size="lg"
+            className="mt-10 h-14 w-full text-base font-bold"
+            disabled={busy}
+          >
+            {busy ? "입장 중…" : "시장에 입장하기 →"}
+          </Button>
         </div>
-        {err && <p className="text-sm text-destructive">{err}</p>}
-        <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? "…" : "입장 / Enter"}
-        </Button>
-        <p className="text-xs text-muted-foreground">신규 플레이어는 $5,000로 시작합니다 · New players start with $5,000</p>
       </form>
-    </div>
+    </main>
   );
 }
