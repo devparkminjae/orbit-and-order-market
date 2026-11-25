@@ -21,8 +21,7 @@ export function WealthRankings({ currency, userId }: { currency: Currency; userI
   const [open, setOpen] = useState(false);
   const rankings = useQuery({
     queryKey: ["wealthRankings", "country", userId],
-    enabled: open,
-    refetchInterval: open ? 15000 : false,
+    refetchInterval: 15000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("player_wealth_leaderboard_with_country");
       if (error) throw error;
@@ -31,7 +30,14 @@ export function WealthRankings({ currency, userId }: { currency: Currency; userI
   });
   const own = rankings.data?.find((row) => row.is_self);
   return <>
-    <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Trophy className="size-4" />{t("wealthRankings")}</Button>
+    <Button variant="outline" size="sm" className="h-auto min-h-9 max-w-full border-primary py-2 text-primary" onClick={() => setOpen(true)}>
+      <Trophy className="size-4 shrink-0" />
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{t("wealthRankings")}</span>
+        {own && <span className="num font-semibold">#{own.rank}</span>}
+        {own && <span className="num break-all text-xs text-foreground">{fmtMoney(totalWealth({ cash: Number(own.cash), reserved_cash: Number(own.reserved_cash), stock_value: Number(own.stock_value) }), currency)}</span>}
+      </span>
+    </Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-2xl">
         <DialogHeader><DialogTitle className="flex items-center gap-2"><Trophy className="size-5 text-primary" />{t("wealthRankings")}</DialogTitle></DialogHeader>
