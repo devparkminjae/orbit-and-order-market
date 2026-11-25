@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { verifyAdminRole } from './admin-access';
 import { resetManagedPassword } from './admin-accounts';
+import { changeManagedRole } from './admin-roles';
 
 export const listManagedAccounts = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
