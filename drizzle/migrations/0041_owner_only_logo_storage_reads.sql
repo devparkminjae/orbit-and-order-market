@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "listed logo read" ON storage.objects;

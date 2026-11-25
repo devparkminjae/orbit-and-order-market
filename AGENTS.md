@@ -29,6 +29,6 @@
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
 - Authorization uses protected public.user_roles; signup metadata and client account flags never grant roles. Administrator UI uses authenticated server role checks bound to the session user, and panel data is independently reauthorized on the server before delivery; database mutation checks remain mandatory because browser markup can always be edited locally.
 - Account management rechecks the session user's administrator role before privileged listing or password resets, excludes bots, and uses the player login password encoding without returning credentials, so local UI changes cannot expose or alter accounts.
-- Company logos use private owner-upload storage; signed reads permit the uploader or stock-linked photos only, keeping unpublished uploads private.
+- Company logo storage reads are owner-scoped; authenticated server signing checks a caller-visible stock reference before privileged signing of another owner's photo, preserving shared logos without exposing unpublished uploads.
 - stock_info requires authentication and returns owner wealth only to that owner; shared nickname wealth rankings remain separate by design.
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.

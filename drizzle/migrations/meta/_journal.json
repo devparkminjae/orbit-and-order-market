@@ -288,6 +288,13 @@
       "when": 1795569296033,
       "tag": "0040_hide_others_wealth_breakdown",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795604033167,
+      "tag": "0041_owner_only_logo_storage_reads",
+      "breakpoints": true
     }
   ]
 }
