@@ -281,6 +281,13 @@
       "when": 1795557751382,
       "tag": "0039_bind_admin_check_and_logo_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795569296033,
+      "tag": "0040_hide_others_wealth_breakdown",
+      "breakpoints": true
     }
   ]
 }
