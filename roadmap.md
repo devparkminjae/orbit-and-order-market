@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Add administrator-assigned deputy permissions: ordinary player features plus global news publication only; restrict every other administrative action and verify assignment, publishing and revocation.
+
 - [x] Fix only the selected company-logo storage read finding: owner-only direct access and authenticated stock-reference-validated shared signing. Eleven focused tests and build passed; signed-in owner access, other-owner unpublished denial, direct shared-download denial and market/trading photo display verified. Temporary fixtures removed; unrelated findings unchanged.
 
 - [x] Reset the existing admin password securely and add server-authorized player account search/listing and password resets in the administrator panel. Feature changes saved; temporary ADMIN_ACCOUNT_RESET_PASSWORD secret deleted after the reset.

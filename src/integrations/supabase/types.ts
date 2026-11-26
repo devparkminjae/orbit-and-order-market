@@ -653,6 +653,7 @@ export type Database = {
         Returns: string
       }
       bot_tick: { Args: never; Returns: undefined }
+      can_publish_world_news: { Args: never; Returns: boolean }
       cancel_order: { Args: { p_order: string }; Returns: undefined }
       candles: {
         Args: { p_bucket: number; p_count: number; p_stock: string }
@@ -752,6 +753,10 @@ export type Database = {
       sell_product: {
         Args: { p_price: number; p_product: string; p_qty: number }
         Returns: Json
+      }
+      set_deputy_role: {
+        Args: { p_enabled: boolean; p_user: string }
+        Returns: undefined
       }
       set_prefs: {
         Args: { p_currency: string; p_language: string }
