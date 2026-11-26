@@ -27,7 +27,7 @@ const K = [
   "wealthRankings", "rank", "nickname", "totalWealth", "you", "noPlayers",
   "indices", "listIndex", "indexName", "chooseStocks", "viewOnly", "noIndices", "indexDone",
   "worldNews", "affectedStocks", "positiveNews", "negativeNews", "neutralNews", "sincePublication", "newsAnalyzing", "newsPublished", "newsExpires",
-  "chartVolume", "ma10", "ma10Hide", "ma10Show",
+  "chartVolume", "ma10", "ma10Hide", "ma10Show", "chartLoadFailed",
   "half", "all", "translate", "showOriginal", "issueMore", "issueMoreDone", "range10m",
   "highestValue", "highestVolume", "fastRising", "marketGroup", "recent6m", "tradingValue", "retry",
   "dailyChange", "marketShare", "clearSelection",
@@ -116,10 +116,10 @@ const worldNewsRows: Record<Lang, string[]> = {
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...worldNewsRows[lang]);
 const chartRows: Record<Lang, string[]> = {
-  ko: ["거래량 (주)", "10봉 이동평균", "이동평균선 끄기", "이동평균선 켜기"], en: ["Volume (shares)", "10-candle MA", "Hide moving average", "Show moving average"],
-  ja: ["出来高（株）", "10本移動平均", "移動平均線を隠す", "移動平均線を表示"], zh: ["成交量（股）", "10根K线均值", "隐藏移动平均线", "显示移动平均线"],
-  fr: ["Volume (actions)", "Moyenne 10 bougies", "Masquer la moyenne", "Afficher la moyenne"], ru: ["Объём (акции)", "Средняя 10 свечей", "Скрыть среднюю", "Показать среднюю"],
-  nl: ["Volume (aandelen)", "10-candles gemiddelde", "Gemiddelde verbergen", "Gemiddelde tonen"], el: ["Όγκος (μετοχές)", "Μέσος 10 κεριών", "Απόκρυψη μέσου", "Εμφάνιση μέσου"],
+  ko: ["거래량 (주)", "10봉 이동평균", "이동평균선 끄기", "이동평균선 켜기", "차트를 불러오지 못했습니다"], en: ["Volume (shares)", "10-candle MA", "Hide moving average", "Show moving average", "Could not load the chart"],
+  ja: ["出来高（株）", "10本移動平均", "移動平均線を隠す", "移動平均線を表示", "チャートを読み込めませんでした"], zh: ["成交量（股）", "10根K线均值", "隐藏移动平均线", "显示移动平均线", "无法加载图表"],
+  fr: ["Volume (actions)", "Moyenne 10 bougies", "Masquer la moyenne", "Afficher la moyenne", "Impossible de charger le graphique"], ru: ["Объём (акции)", "Средняя 10 свечей", "Скрыть среднюю", "Показать среднюю", "Не удалось загрузить график"],
+  nl: ["Volume (aandelen)", "10-candles gemiddelde", "Gemiddelde verbergen", "Gemiddelde tonen", "De grafiek kan niet worden geladen"], el: ["Όγκος (μετοχές)", "Μέσος 10 κεριών", "Απόκρυψη μέσου", "Εμφάνιση μέσου", "Δεν ήταν δυνατή η φόρτωση του γραφήματος"],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...chartRows[lang]);
 

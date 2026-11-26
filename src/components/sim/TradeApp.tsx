@@ -361,7 +361,20 @@ export function TradeApp({
               <div className="border-b py-8 lg:pr-10">
                 {tab === "chart" && (
                   <>
-                    <CandleChart candles={candleData} history={candleHistory} format={money} />
+                    {candles.isPending ? (
+                      <div className="flex h-[340px] items-center justify-center text-sm text-muted-foreground">
+                        {t("loading")}
+                      </div>
+                    ) : candles.isError ? (
+                      <div className="flex h-[340px] flex-col items-center justify-center gap-3 border-y text-sm text-muted-foreground">
+                        <span>{t("chartLoadFailed")}</span>
+                        <Button size="sm" variant="outline" onClick={() => void candles.refetch()}>
+                          {t("retry")}
+                        </Button>
+                      </div>
+                    ) : (
+                      <CandleChart candles={candleData} history={candleHistory} format={money} />
+                    )}
                     <div className="mt-3 flex flex-wrap items-start gap-2">
                       {(["3h", "1d"] as const).map((r) => (
                         <Button
