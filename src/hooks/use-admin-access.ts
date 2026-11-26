@@ -1,3 +1,4 @@
+// @refresh reset
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -6,14 +7,19 @@ export function useAdminAccess(userId: string) {
   const access = useQuery({
     queryKey: ['adminAccess', userId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .eq('role', 'admin')
-        .maybeSingle();
-      if (error) throw error;
-      return data?.role === 'admin';
+      const [roleResult, rpcResult] = await Promise.all([
+        supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', userId)
+          .eq('role', 'admin')
+          .maybeSingle(),
+        supabase.rpc('is_admin', { _uid: userId }),
+      ]);
+
+      if (roleResult.data?.role === 'admin' || rpcResult.data === true) return true;
+      if (roleResult.error && rpcResult.error) throw roleResult.error;
+      return false;
     },
     staleTime: 0,
     gcTime: 0,
