@@ -9,6 +9,7 @@ export function LoginScreen() {
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -112,6 +113,24 @@ export function LoginScreen() {
           >
             {busy ? "입장 중…" : "시장에 입장하기 →"}
           </Button>
+          <button
+            type="button"
+            aria-expanded={helpOpen}
+            aria-controls="new-player-help"
+            className="mx-auto mt-5 block min-h-11 px-3 text-sm italic underline decoration-foreground/45 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            onClick={() => setHelpOpen((open) => !open)}
+          >
+            처음 오셨나요?
+          </button>
+          {helpOpen && (
+            <div
+              id="new-player-help"
+              className="mt-3 border-t border-foreground/20 pt-5 text-sm leading-6 text-muted-foreground"
+            >
+              처음 쓰는 이름과 비밀번호를 입력하면 계정이 바로 만들어져요. 다음부터는 같은
+              정보로 들어오면 됩니다. 비밀번호는 따로 찾을 수 없으니 꼭 기억해 주세요.
+            </div>
+          )}
         </div>
       </form>
     </main>
