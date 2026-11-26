@@ -225,7 +225,14 @@ export function TradeApp({
             <span className="hidden sm:inline">{t("cash")} </span>
             <b className="text-foreground">{money(account.cash)}</b>
           </span>
-          <span className="max-w-28 truncate text-sm font-semibold">{account.username}</span>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="max-w-28 truncate text-sm font-semibold">{account.username}</span>
+            {isAdmin && (
+              <span className="shrink-0 border border-primary px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-[0.08em] text-primary">
+                ADMIN
+              </span>
+            )}
+          </div>
           <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>
             {t("logout")}
           </Button>

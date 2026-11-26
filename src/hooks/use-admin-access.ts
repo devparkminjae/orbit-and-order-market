@@ -1,18 +1,26 @@
 import { useQuery } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
-import { getAdminAccess } from '@/lib/admin.functions';
+import { supabase } from '@/integrations/supabase/client';
 
-/** Account fields and browser storage are never authority for administrator UI. */
+/** RLS exposes only the signed-in user's protected role rows to the browser. */
 export function useAdminAccess(userId: string) {
-  const check = useServerFn(getAdminAccess);
   const access = useQuery({
-    queryKey: ['serverAdminAccess', userId],
-    queryFn: () => check(),
+    queryKey: ['adminAccess', userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .eq('role', 'admin')
+        .maybeSingle();
+      if (error) throw error;
+      return data?.role === 'admin';
+    },
     staleTime: 0,
     gcTime: 0,
     retry: false,
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
+    refetchOnMount: 'always',
     refetchOnWindowFocus: 'always',
   });
-  return !access.isError && access.data?.userId === userId && access.data.allowed === true;
+  return !access.isError && access.data === true;
 }
