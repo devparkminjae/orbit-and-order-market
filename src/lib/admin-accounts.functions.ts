@@ -1,15 +1,14 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { verifyAdminRole } from './admin-access';
+import { verifyAdminRoleRecord } from './admin-access';
 import { resetManagedPassword } from './admin-accounts';
-import { changeManagedRole } from './admin-roles';
 
 export const listManagedAccounts = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ search: z.string().trim().max(100), page: z.number().int().min(0).max(10000) }))
   .handler(async ({ context, data }) => {
-    if (!await verifyAdminRole(() => context.supabase.rpc('is_admin', { _uid: context.userId }))) throw new Error('Forbidden');
+    if (!await verifyAdminRoleRecord(() => context.supabase.from('user_roles').select('role').eq('user_id', context.userId).eq('role', 'admin').maybeSingle())) throw new Error('Forbidden');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const pattern = data.search.replace(/[\\%_]/g, '\\$&');
     let query = supabaseAdmin.from('accounts').select('id, username, cash, country, created_at', { count: 'exact' }).eq('is_bot', false);
@@ -27,7 +26,10 @@ export const resetAccountPassword = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ userId: z.string().uuid(), password: z.string().min(4).max(64) }))
   .handler(async ({ context, data }) => resetManagedPassword(
-    () => context.supabase.rpc('is_admin', { _uid: context.userId }),
+    async () => {
+      const { data: role, error } = await context.supabase.from('user_roles').select('role').eq('user_id', context.userId).eq('role', 'admin').maybeSingle();
+      return { data: role?.role === 'admin', error };
+    },
     data.password,
     async (password) => {
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

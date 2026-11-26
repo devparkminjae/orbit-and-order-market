@@ -660,11 +660,18 @@ function OrderForm({
   return (
     <div className="border-x border-t bg-background lg:border-x-0 lg:border-t-0">
       <div className="border-b p-6 lg:p-8">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className={`text-xl font-bold ${side === "buy" ? "text-up" : "text-down"}`}>
+        <div className="flex min-w-0 items-baseline justify-between gap-3">
+          <h2
+            className={`shrink-0 whitespace-nowrap text-xl font-bold ${side === "buy" ? "text-up" : "text-down"}`}
+          >
             {side === "buy" ? t("buy") : t("sell")}
           </h2>
-          <span className="num text-muted-foreground">{stock.symbol}</span>
+          <span
+            className="num min-w-0 truncate text-right text-muted-foreground"
+            title={stock.symbol}
+          >
+            {stock.symbol}
+          </span>
         </div>
       </div>
 
@@ -753,7 +760,7 @@ function OrderForm({
         <Button
           variant={side === "buy" ? "up" : "down"}
           size="lg"
-          className="w-full"
+          className="w-full whitespace-nowrap"
           disabled={busy || stock.delisted}
           onClick={submit}
         >

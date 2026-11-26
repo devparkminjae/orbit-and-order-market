@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { verifyAdminRole } from './admin-access';
+import { verifyAdminRole, verifyAdminRoleRecord } from './admin-access';
 
 describe('server administrator authorization', () => {
   it('rejects a regular user even when local account metadata claims is_admin=true', async () => {
@@ -19,5 +19,18 @@ describe('server administrator authorization', () => {
   it('does not grant access when the role lookup fails', async () => {
     const error = new Error('Role lookup failed');
     await expect(verifyAdminRole(() => Promise.resolve({ data: true, error }))).rejects.toThrow(error);
+  });
+});
+
+describe('administrator role records', () => {
+  it('accepts only an explicit admin role row', async () => {
+    expect(await verifyAdminRoleRecord(() => Promise.resolve({ data: { role: 'admin' }, error: null }))).toBe(true);
+    expect(await verifyAdminRoleRecord(() => Promise.resolve({ data: { role: 'deputy' }, error: null }))).toBe(false);
+    expect(await verifyAdminRoleRecord(() => Promise.resolve({ data: null, error: null }))).toBe(false);
+  });
+
+  it('fails closed when the role lookup errors', async () => {
+    const error = new Error('role lookup failed');
+    await expect(verifyAdminRoleRecord(() => Promise.resolve({ data: null, error }))).rejects.toThrow(error);
   });
 });
