@@ -309,6 +309,13 @@
       "when": 1795702000000,
       "tag": "0043_bootstrap_admin_two",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1795739678338,
+      "tag": "0044_buyer_fees_stock_managers_donations_and_tick_latency",
+      "breakpoints": true
     }
   ]
 }

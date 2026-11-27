@@ -111,6 +111,39 @@ export type Database = {
           },
         ]
       }
+      cash_transfers: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          recipient_id: string
+          recipient_name: string
+          sender_id: string
+          sender_name: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id: string
+          kind: string
+          recipient_id: string
+          recipient_name: string
+          sender_id: string
+          sender_name: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          recipient_id?: string
+          recipient_name?: string
+          sender_id?: string
+          sender_name?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
           created_at: string
@@ -394,6 +427,7 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
+          fee_reserved: number
           id: string
           price: number
           qty: number
@@ -405,6 +439,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          fee_reserved?: number
           id?: string
           price: number
           qty: number
@@ -416,6 +451,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          fee_reserved?: number
           id?: string
           price?: number
           qty?: number
@@ -449,6 +485,29 @@ export type Database = {
           ts?: string
         }
         Relationships: []
+      }
+      stock_managers: {
+        Row: {
+          manager_id: string
+          stock_id: string
+        }
+        Insert: {
+          manager_id: string
+          stock_id: string
+        }
+        Update: {
+          manager_id?: string
+          stock_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_managers_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: true
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stocks: {
         Row: {
@@ -491,6 +550,7 @@ export type Database = {
       }
       trades: {
         Row: {
+          buyer_fee: number
           buyer_id: string
           created_at: string
           id: number
@@ -500,6 +560,7 @@ export type Database = {
           stock_id: string
         }
         Insert: {
+          buyer_fee?: number
           buyer_id: string
           created_at?: string
           id?: number
@@ -509,6 +570,7 @@ export type Database = {
           stock_id: string
         }
         Update: {
+          buyer_fee?: number
           buyer_id?: string
           created_at?: string
           id?: number
@@ -557,6 +619,10 @@ export type Database = {
       }
       _clear_ai_orders: {
         Args: { p_before?: string; p_bot?: string; p_buy_only?: boolean }
+        Returns: undefined
+      }
+      _distribute_buyer_fee: {
+        Args: { p_fee: number; p_stock: string }
         Returns: undefined
       }
       _place_order: {
@@ -652,6 +718,10 @@ export type Database = {
         }
         Returns: string
       }
+      assign_stock_manager: {
+        Args: { p_stock: string; p_user: string }
+        Returns: undefined
+      }
       bot_tick: { Args: never; Returns: undefined }
       can_publish_world_news: { Args: never; Returns: boolean }
       cancel_order: { Args: { p_order: string }; Returns: undefined }
@@ -669,6 +739,10 @@ export type Database = {
       create_market_index: {
         Args: { p_name: string; p_stocks: string[] }
         Returns: string
+      }
+      donate_cash: {
+        Args: { p_amount: number; p_recipient: string; p_request: string }
+        Returns: Json
       }
       economic_market_metrics: {
         Args: never
