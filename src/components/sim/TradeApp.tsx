@@ -20,6 +20,7 @@ import { AdminIssueStock } from "./AdminIssueStock";
 import { WealthRankings } from "./WealthRankings";
 import { MarketIndices } from "./MarketIndices";
 import { quickQuantity, positionProfit } from "@/lib/order-rules";
+import { affordableBuyQuantity, buyerFee } from '@/lib/finance-rules';
 import { WorldNewsButton, WorldNewsFeed, WorldNewsPublisher } from "./WorldNews";
 import { EconomicMarket } from "./EconomicMarket";
 import type { MarketSort } from "@/lib/market-rules";
@@ -69,6 +70,9 @@ export function TradeApp({
   const [range, setRange] = useState<"3h" | "1d">("3h");
   const [plansOpen, setPlansOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],refetchInterval:10000,queryFn:async()=>{
+    const {data,error}=await supabase.rpc('can_publish_world_news'); if(error)throw error;return data===true;
+  }});
   const aiStatus = useQuery({
     queryKey: ["aiStatus"],
     refetchInterval: 5000,
@@ -81,14 +85,23 @@ export function TradeApp({
 
   // AI traders: any connected player nudges the throttled server tick.
   useEffect(() => {
-    const tick = () => supabase.rpc("bot_tick").then(() => {});
-    tick();
-    const id = setInterval(tick, 5000);
-    return () => clearInterval(id);
-  }, []);
+    let inFlight=false; let stopped=false; let failures=0;
+    const tick = async () => {
+      if(inFlight||stopped) return;
+      inFlight=true;
+      try {
+        const {error}=await supabase.rpc('bot_tick');
+        if(error) {failures++;if(failures===3&&!stopped)toast.error(t('aiUnavailable'));}
+        else failures=0;
+      } catch {failures++;} finally {inFlight=false;}
+    };
+    void tick();
+    const id = setInterval(()=>void tick(), 5000);
+    return () => {stopped=true;clearInterval(id);};
+  }, [account.id,t]);
 
   const stocks = useQuery({
-    queryKey: ["stocks"],
+    queryKey: ["stocks",account.id],
     refetchInterval: 3000,
     queryFn: async () => {
       const { data, error } = await supabase.from("stocks").select("*").order("created_at");
@@ -96,7 +109,7 @@ export function TradeApp({
       return (await Promise.all(
         (data ?? []).map(async (s) => ({
           ...s,
-          logo_url: await companyLogoUrl(s.logo_url),
+          logo_url: await qc.fetchQuery({queryKey:['companyLogo',account.id,s.logo_url],queryFn:()=>companyLogoUrl(s.logo_url),staleTime:30*60*1000,gcTime:35*60*1000}),
           last_price: Number(s.last_price),
         })),
       )) as Stock[];
@@ -110,7 +123,7 @@ export function TradeApp({
   const count = range === "3h" ? 30 : 10;
   const candles = useQuery({
     queryKey: ["candles", sid, range, "sma-history"],
-    enabled: !!sid,
+    enabled: !!sid && view === 'trade' && tab === 'chart',
     refetchInterval: 4000,
     queryFn: async () => {
       if (!sid) return [];
@@ -125,42 +138,42 @@ export function TradeApp({
   });
   const book = useQuery({
     queryKey: ["book", sid],
-    enabled: !!sid,
+    enabled: !!sid && view === 'trade',
     refetchInterval: 3000,
-    queryFn: async () => (await supabase.rpc("order_book", { p_stock: sid! })).data ?? [],
+    queryFn: async () => sid ? (await supabase.rpc("order_book", { p_stock: sid })).data ?? [] : [],
   });
   const myOrders = useQuery({
     queryKey: ["myOrders", sid],
     enabled: !!sid,
     refetchInterval: 3000,
-    queryFn: async () =>
+    queryFn: async () => sid ?
       (
         await supabase
           .from("orders")
           .select("*")
-          .eq("stock_id", sid!)
+          .eq("stock_id", sid)
           .eq("status", "open")
           .order("created_at", { ascending: false })
-      ).data ?? [],
+      ).data ?? [] : [],
   });
   const holding = useQuery({
     queryKey: ["holding", sid],
     enabled: !!sid,
     refetchInterval: 3000,
-    queryFn: async () =>
-      (await supabase.from("holdings").select("*").eq("stock_id", sid!).maybeSingle()).data,
+    queryFn: async () => sid ?
+      (await supabase.from("holdings").select("*").eq("stock_id", sid).maybeSingle()).data : null,
   });
   const info = useQuery({
     queryKey: ["info", sid],
     enabled: !!sid && tab === "info",
     refetchInterval: 6000,
-    queryFn: async () =>
-      (await supabase.rpc("stock_info", { p_stock: sid! })).data as {
+    queryFn: async () => sid ?
+      (await supabase.rpc("stock_info", { p_stock: sid })).data as {
         volume_24h: number;
         ceo: string | null;
         ceo_net_worth: number | null;
         total_shares: number;
-      } | null,
+      } | null : null,
   });
 
   useEffect(() => {
@@ -178,7 +191,7 @@ export function TradeApp({
   const change = stock && firstOpen ? ((stock.last_price - firstOpen) / firstOpen) * 100 : 0;
 
   function refreshAll() {
-    qc.invalidateQueries();
+    for(const key of ['stocks','book','myOrders','holding','candles','info','wealthRankings','economicMarket']) void qc.invalidateQueries({queryKey:[key]});
     refreshAccount();
   }
 
@@ -239,9 +252,9 @@ export function TradeApp({
         </div>
       </header>
       <div className="flex items-center gap-2 overflow-x-auto border-b bg-background px-5 py-4 text-xs [scrollbar-width:none] sm:px-8 lg:px-10 [&::-webkit-scrollbar]:hidden">
-        <WealthRankings currency={cur} userId={account.id} />
+        <WealthRankings currency={cur} userId={account.id} cash={account.cash} administrator={isAdmin} onDone={refreshAccount} />
         <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={isAdmin} />
-        <WorldNewsButton />
+        <WorldNewsButton stocks={stocks.data??[]} canPublish={publicationAccess.data===true} onDone={refreshAll} />
         <CompanyPanel
           admin={isAdmin}
           account={account}
@@ -654,27 +667,17 @@ function OrderForm({
   const RATE = { USD: 1, KRW: 1380, JPY: 150, EUR: 0.92 }[cur];
 
   async function submit() {
-    if (!q || q <= 0) return;
+    if (busy || !q || q <= 0) return;
     const p = mode === "limit" ? Number(price) / RATE : null;
     if (mode === "limit" && (!p || p <= 0)) return;
     setBusy(true);
-    const { data, error } = await supabase.rpc("place_order", {
-      p_stock: stock.id,
-      p_side: side,
-      p_type: mode,
-      p_price: p as number,
-      p_qty: q,
-    });
-    setBusy(false);
-    if (error) toast.error(error.message);
-    else {
-      const r = data as { filled: number; resting: number };
-      toast.success(
-        `${t("orderDone")} · ${fmtNum(r.filled)} filled${r.resting ? ` · ${fmtNum(r.resting)} resting` : ""}`,
-      );
-      setQty("");
-      onDone();
-    }
+    try {
+      const { data, error } = await supabase.rpc('place_order', {p_stock:stock.id,p_side:side,p_type:mode,p_price:p as number,p_qty:q});
+      if(error) throw error;
+      const r=data as {filled:number;resting:number;fee:number};
+      toast.success(`${t('orderDone')} · ${fmtNum(r.filled)} ${t('orderFilled')}${r.resting?` · ${fmtNum(r.resting)} ${t('orderResting')}`:''}${r.fee?` · ${t('buyerFee')} ${money(r.fee)}`:''}`);
+      setQty('');onDone();
+    } catch {toast.error(t('actionFailed'));} finally {setBusy(false);}
   }
 
   return (
@@ -753,7 +756,7 @@ function OrderForm({
                 onClick={() => {
                   const unitPrice =
                     mode === "limit" && Number(price) > 0 ? Number(price) / RATE : stock.last_price;
-                  const n = quickQuantity(side, fraction, {
+                  const n = side==='buy' ? Math.floor(affordableBuyQuantity(cash??0,unitPrice)*fraction) : quickQuantity(side, fraction, {
                     cash: cash ?? 0,
                     price: unitPrice,
                     held: max ?? 0,
@@ -777,6 +780,7 @@ function OrderForm({
             ≈ {money(q * (mode === "limit" && price ? Number(price) / RATE : stock.last_price))}
           </div>
         )}
+        {side==='buy'&&<div className="num text-sm text-muted-foreground">{t('buyerFee')}{q>0&&` · ≈ ${money(buyerFee(q*(mode==='limit'&&price?Number(price)/RATE:stock.last_price)))}`}</div>}
         <Button
           variant={side === "buy" ? "up" : "down"}
           size="lg"

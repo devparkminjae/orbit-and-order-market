@@ -6,7 +6,7 @@ export const publishWorldNews = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => newsInputSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("is_admin", { _uid: context.userId });
+    const { data: admin, error: roleError } = await context.supabase.rpc("can_publish_world_news");
     if (roleError || !admin) throw new Error("forbidden");
     const { data: stocks, error } = await context.supabase.from("stocks").select("id,name,symbol").in("id", data.stocks).eq("delisted", false);
     if (error) throw error;

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { ChevronLeft, ChevronRight, KeyRound, Search, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, KeyRound, Search, Users, Shield } from 'lucide-react';
+import { AdminAccountPermissions } from './AdminAccountPermissions';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ export function AdminAccounts({ userId }: { userId: string }) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  const [permissions,setPermissions]=useState<{id:string;username:string;administrator:boolean;deputy:boolean}|null>(null);
   const accounts = useQuery({ queryKey: ['managedAccounts', userId, filter, page], queryFn: () => load({ data: { search: filter, page } }), staleTime: 0, gcTime: 0, retry: false });
   const data = accounts.data?.userId === userId ? accounts.data : undefined;
   function close() { setSelected(null); setPassword(''); setConfirm(''); }
@@ -41,7 +43,8 @@ export function AdminAccounts({ userId }: { userId: string }) {
     </form>
     {accounts.isError ? <div className="flex items-center gap-2"><span className="text-destructive">{t('actionFailed')}</span><Button variant="outline" onClick={() => void accounts.refetch()}>{t('retry')}</Button></div> : !data ? <p className="text-muted-foreground">{t('loading')}</p> : <>
       <ul className="divide-y">{data.accounts.map((account) => <li key={account.id} className="flex items-center gap-3 py-3">
-        <div className="min-w-0 flex-1"><div className="break-all font-medium">{account.username}{account.administrator && <span className="ml-2 text-xs text-muted-foreground">{t('admin')}</span>}</div><div className="text-xs text-muted-foreground">{t('cash')} · {fmtMoney(Number(account.cash), 'USD')}</div></div>
+        <div className="min-w-0 flex-1"><div className="break-all font-medium">{account.username}{(account.administrator||account.deputy) && <span className="ml-2 text-xs text-muted-foreground">{t(account.administrator?'admin':'deputy')}</span>}</div><div className="text-xs text-muted-foreground">{t('cash')} · {fmtMoney(Number(account.cash), 'USD')}</div></div>
+        <Button variant="outline" size="icon" className="shrink-0" title={t('permissions')} aria-label={`${account.username} · ${t('permissions')}`} onClick={()=>setPermissions(account)}><Shield className="size-4" /></Button>
         <Button variant="outline" size="sm" className="shrink-0" title={t('resetPassword')} aria-label={`${account.username} · ${t('resetPassword')}`} onClick={() => { close(); setSelected(account); }}><KeyRound className="size-4" /><span className="hidden sm:inline">{t('resetPassword')}</span></Button>
       </li>)}</ul>
       {!data.accounts.length && <p className="text-muted-foreground">{t('noPlayers')}</p>}
@@ -57,5 +60,6 @@ export function AdminAccounts({ userId }: { userId: string }) {
         </form>
       </DialogContent>
     </Dialog>
+    {permissions&&<AdminAccountPermissions account={permissions} userId={userId} onClose={()=>setPermissions(null)} onDone={()=>void accounts.refetch()} />}
   </section>;
 }

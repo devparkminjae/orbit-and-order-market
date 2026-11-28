@@ -32,3 +32,5 @@
 - Company logo storage reads are owner-scoped; authenticated server signing checks a caller-visible stock reference before privileged signing of another owner's photo, preserving shared logos without exposing unpublished uploads.
 - stock_info requires authentication and returns owner wealth only to that owner; shared nickname wealth rankings remain separate by design.
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.
+- Buyer commissions reserve with limit principal and refund on cancellation; settlement and per-stock assignment use protected RPCs, never browser balances. Donations use idempotent request IDs and participant-only history to prevent duplicate transfers and disclosure.
+- AI ticks try a shared trading lock instead of queuing; liquidity pairs always run and remaining participants rotate in bounded batches so player orders are not trapped behind whole-population work. Client ticks never overlap; logo reads are cached per session.

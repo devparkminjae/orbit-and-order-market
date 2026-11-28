@@ -48,9 +48,9 @@ function NewsText({ item }: { item: WorldNewsItem }) {
   return <div className="min-w-0"><div className="flex items-center gap-2 text-xs text-muted-foreground"><span>{new Date(item.created_at).toLocaleString()}</span><Button size="sm" variant="ghost" className="ml-auto h-7" onClick={toggle} disabled={busy}><Languages className="size-4" />{busy ? t("loading") : t(showing ? "showOriginal" : "translate")}</Button></div><h3 className="break-words font-semibold">{text.title}</h3><p className="mt-2 whitespace-pre-wrap break-words text-sm">{text.body}</p><div className="mt-2 text-xs text-muted-foreground">{t("newsExpires")} · {new Date(item.expires_at).toLocaleString()}</div></div>;
 }
 
-export function WorldNewsButton() {
+export function WorldNewsButton({stocks,canPublish,onDone}:{stocks:{id:string;name:string;symbol:string;delisted:boolean}[];canPublish:boolean;onDone:()=>void}) {
   const t = useT(); const [open, setOpen] = useState(false);
-  return <><Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Globe className="size-4" />{t("worldNews")}</Button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{t("worldNews")}</DialogTitle></DialogHeader>{open && <WorldNewsFeed />}</DialogContent></Dialog></>;
+  return <><Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Globe className="size-4" />{t("worldNews")}</Button><Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{t("worldNews")}</DialogTitle></DialogHeader>{open&&canPublish&&<WorldNewsPublisher stocks={stocks} onDone={onDone} />}{open && <WorldNewsFeed />}</DialogContent></Dialog></>;
 }
 
 export function WorldNewsPublisher({ stocks, onDone }: { stocks: { id: string; name: string; symbol: string; delisted: boolean }[]; onDone: () => void }) {

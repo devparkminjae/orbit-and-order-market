@@ -36,6 +36,7 @@ const K = [
   "marketGlobal",
   "accountManage", "resetPassword", "newPassword", "confirmPassword", "passwordResetDone", "passwordMismatch", "previousPage", "nextPage",
   "promoteAdmin", "demoteAdmin", "roleChanged", "roleChangeConfirm",
+  "permissions", "deputy", "deputyNewsOnly", "stockManager", "assignManager", "donate", "governmentSupport", "donationAmount", "transferDone", "transferHistory", "received", "sent", "noTransfers", "buyerFee", "orderFilled", "orderResting", "aiUnavailable",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -206,6 +207,18 @@ const accountRows: Record<Lang, string[]> = {
   el: ['Διαχείριση λογαριασμών', 'Επαναφορά κωδικού', 'Νέος κωδικός', 'Επιβεβαίωση κωδικού', 'Ο κωδικός άλλαξε', 'Οι κωδικοί διαφέρουν', 'Προηγούμενη σελίδα', 'Επόμενη σελίδα', 'Ορισμός διαχειριστή', 'Αφαίρεση διαχειριστή', 'Τα δικαιώματα άλλαξαν', 'Αφαίρεση δικαιωμάτων διαχειριστή;'],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...accountRows[lang]);
+
+const financeRows: Record<Lang, string[]> = {
+  ko: ['권한 설정','부관리자','글로벌 뉴스 발행','주식 관리자','담당자로 지정','기부하기','정부 지원금','기부 금액','송금 완료','기부·지원금 내역','받음','보냄','송금 내역이 없습니다','매수 수수료 0.1%','체결','예약','AI 거래 요청 실패'],
+  en: ['Permissions','Deputy administrator','Publish global news','Stock manager','Assign manager','Donate','Government support','Donation amount','Transfer complete','Transfer history','Received','Sent','No transfers yet','Buy fee 0.1%','Filled','Resting','AI trading request failed'],
+  ja: ['権限設定','副管理者','世界ニュース公開','銘柄管理者','担当に設定','寄付','政府支援金','寄付金額','送金完了','送金履歴','受取','送金','履歴はありません','買付手数料0.1%','約定','指値待ち','AI取引リクエスト失敗'],
+  zh: ['权限设置','副管理员','发布全球新闻','股票管理员','指定管理员','捐赠','政府补助','捐赠金额','转账完成','转账记录','收到','发送','暂无转账','买入手续费0.1%','成交','挂单','AI交易请求失败'],
+  fr: ['Permissions','Administrateur adjoint','Publier les actualités mondiales','Responsable du titre','Désigner','Faire un don','Aide gouvernementale','Montant du don','Transfert terminé','Historique des transferts','Reçu','Envoyé','Aucun transfert','Frais d’achat 0,1 %','Exécuté','En attente','Échec de la demande IA'],
+  ru: ['Права','Заместитель администратора','Публикация мировых новостей','Управляющий акцией','Назначить','Пожертвовать','Государственная помощь','Сумма пожертвования','Перевод завершён','История переводов','Получено','Отправлено','Переводов нет','Комиссия покупки 0,1%','Исполнено','Ожидает','Ошибка запроса ИИ'],
+  nl: ['Rechten','Adjunct-beheerder','Wereldnieuws publiceren','Aandelenbeheerder','Toewijzen','Doneren','Overheidssteun','Donatiebedrag','Overboeking voltooid','Overboekingen','Ontvangen','Verzonden','Geen overboekingen','Koopkosten 0,1%','Uitgevoerd','Openstaand','AI-handelsverzoek mislukt'],
+  el: ['Δικαιώματα','Βοηθός διαχειριστή','Δημοσίευση παγκόσμιων ειδήσεων','Υπεύθυνος μετοχής','Ανάθεση','Δωρεά','Κρατική ενίσχυση','Ποσό δωρεάς','Η μεταφορά ολοκληρώθηκε','Ιστορικό μεταφορών','Λήψη','Αποστολή','Δεν υπάρχουν μεταφορές','Προμήθεια αγοράς 0,1%','Εκτέλεση','Αναμονή','Αποτυχία αιτήματος AI'],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...financeRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),
