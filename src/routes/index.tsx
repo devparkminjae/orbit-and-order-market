@@ -7,6 +7,7 @@ import { TradeApp, type Account } from "@/components/sim/TradeApp";
 import { LANGS, LangContext, type Lang } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { detectCountry } from "@/lib/country.functions";
+import { LocalDemoApp } from "@/components/sim/LocalDemoApp";
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -48,6 +49,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  if (import.meta.env.VITE_DEMO_MODE === "true") return <LocalDemoApp />;
+  return <ConnectedIndex />;
+}
+
+function ConnectedIndex() {
   const search = Route.useSearch();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [account, setAccount] = useState<Account | null>(null);
