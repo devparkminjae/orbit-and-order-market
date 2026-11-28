@@ -27,6 +27,7 @@ import type { MarketSort } from "@/lib/market-rules";
 import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from "./AiChartControls";
 import { Crown, Globe2, Search as SearchIcon } from "lucide-react";
+import { createPayAppPayment } from "@/lib/payapp.functions";
 
 export type Account = {
   id: string;
@@ -35,6 +36,8 @@ export type Account = {
   language: string | null;
   currency: string;
   country?: string | null;
+  plan: string;
+  plan_expires_at: string | null;
 };
 type Stock = {
   id: string;
@@ -62,6 +65,10 @@ export function TradeApp({
 }) {
   const t = useT();
   const isAdmin = useAdminAccess(account.id);
+  const planActive =
+    !!account.plan_expires_at && new Date(account.plan_expires_at).getTime() > Date.now();
+  const activePlan = planActive ? account.plan : "free";
+  const hasProPlus = isAdmin || activePlan === "pro_plus";
   const qc = useQueryClient();
   const cur = account.currency as Currency;
   const money = (n: number) => fmtMoney(n, cur);
@@ -69,6 +76,9 @@ export function TradeApp({
   const [tab, setTab] = useState<"chart" | "book" | "news" | "info" | "admin">("chart");
   const [range, setRange] = useState<"3h" | "1d">("3h");
   const [plansOpen, setPlansOpen] = useState(false);
+  const [paymentPhone, setPaymentPhone] = useState("");
+  const [paymentBusy, setPaymentBusy] = useState<"pro" | "pro_plus" | null>(null);
+  const startPayment = useServerFn(createPayAppPayment);
   const [search, setSearch] = useState("");
   const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],refetchInterval:10000,queryFn:async()=>{
     const {data,error}=await supabase.rpc('can_publish_world_news'); if(error)throw error;return data===true;
@@ -256,7 +266,7 @@ export function TradeApp({
         <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={isAdmin} />
         <WorldNewsButton stocks={stocks.data??[]} canPublish={publicationAccess.data===true} onDone={refreshAll} />
         <CompanyPanel
-          admin={isAdmin}
+          admin={hasProPlus}
           account={account}
           onDone={refreshAll}
           onListed={(id) => {
@@ -272,7 +282,13 @@ export function TradeApp({
           className="text-primary"
         >
           <Crown aria-hidden="true" />
-          {isAdmin ? "PRO+" : t("pro")}
+          {isAdmin
+            ? "PRO+"
+            : activePlan === "pro_plus"
+              ? "PRO+"
+              : activePlan === "pro"
+                ? "PRO"
+                : t("pro")}
         </Button>
         <div className="ml-auto flex shrink-0 items-center gap-1 border-l pl-2">
           {CURRENCIES.map((c) => (
@@ -553,20 +569,83 @@ export function TradeApp({
           <DialogHeader>
             <DialogTitle>{t("plansTitle")}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {activePlan !== "free" && account.plan_expires_at && (
+              <p className="border-y py-3 text-sm">
+                현재 {activePlan === "pro_plus" ? "PRO+" : "PRO"} ·{" "}
+                {new Date(account.plan_expires_at).toLocaleDateString("ko-KR")}까지
+              </p>
+            )}
+            <div>
+              <label htmlFor="payment-phone" className="mb-2 block text-sm font-semibold">
+                휴대폰 번호
+              </label>
+              <Input
+                id="payment-phone"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="010-1234-5678"
+                value={paymentPhone}
+                onChange={(event) => setPaymentPhone(event.target.value)}
+              />
+              <p className="mt-2 text-xs text-muted-foreground">결제창을 여는 데만 사용됩니다.</p>
+            </div>
             <div className="border p-4">
               <div className="flex justify-between font-bold">
                 <span>PRO</span>
                 <span className="num">₩3,000{t("perMonth")}</span>
               </div>
+              <Button
+                className="mt-4 w-full"
+                variant="outline"
+                disabled={paymentBusy !== null}
+                onClick={async () => {
+                  setPaymentBusy("pro");
+                  try {
+                    const result = await startPayment({
+                      data: { plan: "pro", phone: paymentPhone },
+                    });
+                    window.location.assign(result.payUrl);
+                  } catch (error) {
+                    toast.error(
+                      error instanceof Error ? error.message : "결제창을 열지 못했습니다.",
+                    );
+                    setPaymentBusy(null);
+                  }
+                }}
+              >
+                {paymentBusy === "pro" ? "결제창 여는 중…" : "PRO 결제"}
+              </Button>
             </div>
             <div className="border-2 border-primary p-4">
               <div className="flex justify-between font-bold text-primary">
                 <span>PRO+</span>
                 <span className="num">₩15,000{t("perMonth")}</span>
               </div>
+              <Button
+                className="mt-4 w-full"
+                disabled={paymentBusy !== null}
+                onClick={async () => {
+                  setPaymentBusy("pro_plus");
+                  try {
+                    const result = await startPayment({
+                      data: { plan: "pro_plus", phone: paymentPhone },
+                    });
+                    window.location.assign(result.payUrl);
+                  } catch (error) {
+                    toast.error(
+                      error instanceof Error ? error.message : "결제창을 열지 못했습니다.",
+                    );
+                    setPaymentBusy(null);
+                  }
+                }}
+              >
+                {paymentBusy === "pro_plus" ? "결제창 여는 중…" : "PRO+ 결제"}
+              </Button>
             </div>
-            <p className="text-center text-sm text-muted-foreground">{t("comingSoon")}</p>
+            <p className="text-center text-xs text-muted-foreground">
+              결제 완료 후 30일 동안 이용할 수 있습니다.
+            </p>
           </div>
         </DialogContent>
       </Dialog>
