@@ -77,9 +77,7 @@ export function TradeApp({
   const [range, setRange] = useState<"3h" | "1d">("3h");
   const [plansOpen, setPlansOpen] = useState(false);
   const [paymentPhone, setPaymentPhone] = useState("");
-  const [paymentBusy, setPaymentBusy] = useState<
-    "pro" | "pro_plus" | "pro_plus_test" | null
-  >(null);
+  const [paymentBusy, setPaymentBusy] = useState<"pro" | "pro_plus" | null>(null);
   const startPayment = useServerFn(createPayAppPayment);
   const [search, setSearch] = useState("");
   const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],refetchInterval:10000,queryFn:async()=>{
@@ -591,38 +589,6 @@ export function TradeApp({
                 onChange={(event) => setPaymentPhone(event.target.value)}
               />
               <p className="mt-2 text-xs text-muted-foreground">결제창을 여는 데만 사용됩니다.</p>
-            </div>
-            <div className="border bg-foreground p-4 text-background">
-              <div className="flex items-start justify-between gap-4 font-bold">
-                <div>
-                  <span className="block">PRO+ 개발자 테스트</span>
-                  <span className="mt-1 block text-xs font-semibold text-primary">
-                    임시 결제 상품
-                  </span>
-                </div>
-                <span className="num whitespace-nowrap">₩1,000{t("perMonth")}</span>
-              </div>
-              <Button
-                className="mt-4 w-full"
-                variant="secondary"
-                disabled={paymentBusy !== null}
-                onClick={async () => {
-                  setPaymentBusy("pro_plus_test");
-                  try {
-                    const result = await startPayment({
-                      data: { plan: "pro_plus_test", phone: paymentPhone },
-                    });
-                    window.location.assign(result.payUrl);
-                  } catch (error) {
-                    toast.error(
-                      error instanceof Error ? error.message : "결제창을 열지 못했습니다.",
-                    );
-                    setPaymentBusy(null);
-                  }
-                }}
-              >
-                {paymentBusy === "pro_plus_test" ? "결제창 여는 중…" : "1,000원으로 PRO+ 테스트"}
-              </Button>
             </div>
             <div className="border p-4">
               <div className="flex justify-between font-bold">

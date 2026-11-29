@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKoreanPhone, PAYAPP_PLANS, payAppRequestDate, sha256 } from "./payapp";
 
 const paymentInput = z.object({
-  plan: z.enum(["pro", "pro_plus", "pro_plus_test"]),
+  plan: z.enum(["pro", "pro_plus"]),
   phone: z.string().max(30),
 });
 
