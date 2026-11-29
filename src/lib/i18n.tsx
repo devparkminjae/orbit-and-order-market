@@ -37,6 +37,7 @@ const K = [
   "accountManage", "resetPassword", "newPassword", "confirmPassword", "passwordResetDone", "passwordMismatch", "previousPage", "nextPage",
   "promoteAdmin", "demoteAdmin", "roleChanged", "roleChangeConfirm",
   "permissions", "deputy", "deputyNewsOnly", "stockManager", "assignManager", "donate", "governmentSupport", "donationAmount", "transferDone", "transferHistory", "received", "sent", "noTransfers", "buyerFee", "orderFilled", "orderResting", "aiUnavailable",
+  "accountLoadFailed",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -219,6 +220,17 @@ const financeRows: Record<Lang, string[]> = {
   el: ['Δικαιώματα','Βοηθός διαχειριστή','Δημοσίευση παγκόσμιων ειδήσεων','Υπεύθυνος μετοχής','Ανάθεση','Δωρεά','Κρατική ενίσχυση','Ποσό δωρεάς','Η μεταφορά ολοκληρώθηκε','Ιστορικό μεταφορών','Λήψη','Αποστολή','Δεν υπάρχουν μεταφορές','Προμήθεια αγοράς 0,1%','Εκτέλεση','Αναμονή','Αποτυχία αιτήματος AI'],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...financeRows[lang]);
+const accountLoadRows: Record<Lang, string> = {
+  ko: '게임 계정을 불러오지 못했습니다. 다시 시도하거나 로그아웃 후 접속해 주세요.',
+  en: 'Unable to load your game account. Retry or log out and sign in again.',
+  ja: 'ゲームアカウントを読み込めません。再試行するか、ログアウトして再度ログインしてください。',
+  zh: '无法加载游戏账户。请重试，或退出后重新登录。',
+  fr: 'Impossible de charger votre compte. Réessayez ou reconnectez-vous.',
+  ru: 'Не удалось загрузить аккаунт. Повторите попытку или войдите снова.',
+  nl: 'Je spelaccount kon niet worden geladen. Probeer opnieuw of log opnieuw in.',
+  el: 'Δεν ήταν δυνατή η φόρτωση του λογαριασμού. Δοκιμάστε ξανά ή συνδεθείτε ξανά.',
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(accountLoadRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

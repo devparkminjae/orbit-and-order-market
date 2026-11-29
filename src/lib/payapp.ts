@@ -26,7 +26,7 @@ export function payAppRequestDate(date = new Date()) {
     hour12: false,
   }).formatToParts(date);
   const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${value.year}${value.month}${value.day}${value.hour}${value.minute}${value.second}`;
+  return `${value['year']}${value['month']}${value['day']}${value['hour']}${value['minute']}${value['second']}`;
 }
 
 export async function sha256(value: string) {

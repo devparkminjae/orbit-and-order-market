@@ -25,6 +25,8 @@ export type Database = {
           is_admin: boolean
           is_bot: boolean
           language: string | null
+          plan: string
+          plan_expires_at: string | null
           username: string
         }
         Insert: {
@@ -37,6 +39,8 @@ export type Database = {
           is_admin?: boolean
           is_bot?: boolean
           language?: string | null
+          plan?: string
+          plan_expires_at?: string | null
           username: string
         }
         Update: {
@@ -49,6 +53,8 @@ export type Database = {
           is_admin?: boolean
           is_bot?: boolean
           language?: string | null
+          plan?: string
+          plan_expires_at?: string | null
           username?: string
         }
         Relationships: []
@@ -471,6 +477,56 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount_krw: number
+          created_at: string
+          entitlement_ends_at: string | null
+          entitlement_starts_at: string | null
+          id: string
+          payapp_mul_no: string | null
+          plan: string
+          provider: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_krw: number
+          created_at?: string
+          entitlement_ends_at?: string | null
+          entitlement_starts_at?: string | null
+          id: string
+          payapp_mul_no?: string | null
+          plan: string
+          provider?: string
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_krw?: number
+          created_at?: string
+          entitlement_ends_at?: string | null
+          entitlement_starts_at?: string | null
+          id?: string
+          payapp_mul_no?: string | null
+          plan?: string
+          provider?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sim_meta: {
         Row: {
           k: string
@@ -717,6 +773,10 @@ export type Database = {
           p_signal: string
         }
         Returns: string
+      }
+      apply_payapp_feedback: {
+        Args: { p_mul_no: string; p_payment: string; p_state: string }
+        Returns: undefined
       }
       assign_stock_manager: {
         Args: { p_stock: string; p_user: string }

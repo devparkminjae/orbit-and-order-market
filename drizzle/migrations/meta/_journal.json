@@ -316,6 +316,13 @@
       "when": 1795739678338,
       "tag": "0044_buyer_fees_stock_managers_donations_and_tick_latency",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795932338552,
+      "tag": "0045_restore_account_plan_and_payment_schema",
+      "breakpoints": true
     }
   ]
 }

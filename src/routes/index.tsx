@@ -7,6 +7,10 @@ import { TradeApp, type Account } from "@/components/sim/TradeApp";
 import { LANGS, LangContext, type Lang } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { detectCountry } from "@/lib/country.functions";
+import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { requirePlayerAccount } from '@/lib/account-loading';
+import { useT } from '@/lib/i18n';
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -49,11 +53,11 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const search = Route.useSearch();
+  const t = useT();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [account, setAccount] = useState<Account | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => setSession(data.session)).catch(() => setSession(null));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -65,26 +69,33 @@ function Index() {
     // Detect for every player, not only administrators opening company tools.
     void detectPlayerCountry().catch(() => undefined);
   }, [uid, detectPlayerCountry]);
-  const refreshAccount = useCallback(async () => {
-    if (!uid) return;
-    const { data } = await supabase
-      .from("accounts")
-      .select("id, username, cash, language, currency, country, plan, plan_expires_at")
-      .eq("id", uid)
-      .maybeSingle();
-    if (data) {
-      setAccount({ ...data, cash: Number(data.cash) } as Account);
-    }
-  }, [uid]);
-
-  useEffect(() => {
-    setAccount(null);
-    refreshAccount();
-  }, [refreshAccount]);
+  const accountQuery = useQuery({
+    queryKey: ['playerAccount', uid],
+    enabled: !!uid,
+    retry: 1,
+    queryFn: async () => {
+      if (!uid) throw new Error('account_missing');
+      const result = await supabase.from('accounts')
+        .select('id, username, cash, language, currency, country, plan, plan_expires_at')
+        .eq('id', uid).abortSignal(AbortSignal.timeout(15000)).maybeSingle();
+      const data = requirePlayerAccount(result);
+      return { ...data, cash: Number(data.cash) } as Account;
+    },
+  });
+  const account = accountQuery.data;
+  const refreshAccount = useCallback(() => { void accountQuery.refetch(); }, [accountQuery.refetch]);
 
   if (session === undefined) return <LoginScreen />;
   if (!session) return <LoginScreen />;
-  if (!account) return <div className="p-10 text-muted-foreground">…</div>;
+  if (!account && accountQuery.isError) return <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+    <h1 className="text-2xl font-bold">SISC</h1>
+    <p role="alert" className="text-muted-foreground">{t('accountLoadFailed')}</p>
+    <div className="flex flex-wrap justify-center gap-2">
+      <Button variant="outline" onClick={refreshAccount} disabled={accountQuery.isFetching}>{t('retry')}</Button>
+      <Button onClick={() => { void supabase.auth.signOut({ scope: 'local' }).finally(() => setSession(null)); }}>{t('logout')}</Button>
+    </div>
+  </main>;
+  if (!account) return <div className="p-10 text-muted-foreground" role="status">{t('loading')}</div>;
 
   if (!account.language) {
     return (

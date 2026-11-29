@@ -34,3 +34,4 @@
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.
 - Buyer commissions reserve with limit principal and refund on cancellation; settlement and per-stock assignment use protected RPCs, never browser balances. Donations use idempotent request IDs and participant-only history to prevent duplicate transfers and disclosure.
 - AI ticks try a shared trading lock instead of queuing; liquidity pairs always run and remaining participants rotate in bounded batches so player orders are not trapped behind whole-population work. Client ticks never overlap; logo reads are cached per session.
+- Account reads use a user-keyed query with bounded requests and retry/logout recovery; missing or deleted accounts must never leave an authenticated session on an endless loading screen.
