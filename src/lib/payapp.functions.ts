@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKoreanPhone, PAYAPP_PLANS, payAppRequestDate, sha256 } from "./payapp";
 
 const paymentInput = z.object({
-  plan: z.enum(["pro", "pro_plus"]),
+  plan: z.enum(["pro", "pro_plus", "pro_plus_test"]),
   phone: z.string().max(30),
 });
 
@@ -30,7 +30,7 @@ export const createPayAppPayment = createServerFn({ method: "POST" })
     const created = await supabaseAdmin.from("payments").insert({
       id: paymentId,
       user_id: context.userId,
-      plan: data.plan,
+      plan: plan.entitlement,
       amount_krw: plan.amount,
       state: "creating",
     });

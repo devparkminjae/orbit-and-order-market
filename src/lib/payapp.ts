@@ -1,6 +1,12 @@
 export const PAYAPP_PLANS = {
-  pro: { name: "SISC PRO 30일 이용권", amount: 3_000 },
-  pro_plus: { name: "SISC PRO+ 30일 이용권", amount: 15_000 },
+  pro: { name: "SISC PRO 30일 이용권", amount: 3_000, entitlement: "pro" },
+  pro_plus: { name: "SISC PRO+ 30일 이용권", amount: 15_000, entitlement: "pro_plus" },
+  // Temporary developer checkout product. Remove it with the matching UI and DB migration.
+  pro_plus_test: {
+    name: "SISC PRO+ 개발자 테스트 30일 이용권",
+    amount: 1_000,
+    entitlement: "pro_plus",
+  },
 } as const;
 
 export type PayAppPlan = keyof typeof PAYAPP_PLANS;
