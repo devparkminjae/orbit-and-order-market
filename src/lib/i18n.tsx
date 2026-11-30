@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useCallback, useContext } from "react";
 
 export const LANGS = [
   { code: "en", label: "English" },
@@ -243,5 +243,5 @@ export function translate(lang: Lang, key: TKey): string {
 export const LangContext = createContext<Lang>("ko");
 export function useT() {
   const lang = useContext(LangContext);
-  return (key: TKey) => translate(lang, key);
+  return useCallback((key: TKey) => translate(lang, key), [lang]);
 }

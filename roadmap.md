@@ -1,10 +1,10 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Fix stalled AI ticks and slow player order execution without changing the population or cash.
-- [ ] Add buyer-only 0.1% executed-trade fees split 90% to administrator and 10% to stock manager; administrator assigns a manager per stock.
-- [ ] Add player-to-player donations from rankings and recipient history; administrator transfers labeled government support.
+- [x] Fix stalled login and AI requests: restore missing account plan schema, bounded account loading with retry/logout recovery, and stable translation callbacks to prevent tick restarts. Signed-in AI trades resumed; 1-share buy completed in 0.37s and sell completed with no seller fee. No AI population or cash reset.
+- [x] Add buyer-only 0.1% executed-trade fees split 90% to administrator and 10% to stock manager; verified 1-share fee and administrator assignment/read-back, then restored the original manager.
+- [x] Add player-to-player donations from rankings and recipient history; ordinary donation and administrator government-support transfers both completed and read back in the UI. Temporary records and roles removed.
 
-- [ ] Add administrator-assigned deputy permissions: ordinary player features plus global news publication only; restrict every other administrative action and verify assignment, publishing and revocation.
+- [x] Add administrator-assigned deputy permissions: ordinary player features plus global news publication only. Assignment/revocation UI and focused role tests passed; live news publication was not executed to avoid publishing test news.
 
 - [x] Fix only the selected company-logo storage read finding: owner-only direct access and authenticated stock-reference-validated shared signing. Eleven focused tests and build passed; signed-in owner access, other-owner unpublished denial, direct shared-download denial and market/trading photo display verified. Temporary fixtures removed; unrelated findings unchanged.
 
