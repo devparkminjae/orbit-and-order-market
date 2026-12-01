@@ -14,7 +14,7 @@ export function useAdminAccess(userId: string) {
         const serverAccess = await ensureAccess();
         if (serverAccess.userId === userId && serverAccess.allowed === true) return true;
       } catch {
-        // Keep the read-only checks below available if server bootstrap is unavailable.
+        // Keep the read-only checks below available if the server check is unavailable.
       }
 
       const [roleResult, rpcResult] = await Promise.all([
