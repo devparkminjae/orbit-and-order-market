@@ -38,6 +38,7 @@ const K = [
   "promoteAdmin", "demoteAdmin", "roleChanged", "roleChangeConfirm",
   "permissions", "deputy", "deputyNewsOnly", "stockManager", "assignManager", "donate", "governmentSupport", "donationAmount", "transferDone", "transferHistory", "received", "sent", "noTransfers", "buyerFee", "orderFilled", "orderResting", "aiUnavailable",
   "accountLoadFailed",
+  "companyAssets", "recent8Quarters", "assetChartCreate", "assetAmount", "announce", "assetAnnounced", "noAssetReports",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -231,6 +232,17 @@ const accountLoadRows: Record<Lang, string> = {
   el: 'Δεν ήταν δυνατή η φόρτωση του λογαριασμού. Δοκιμάστε ξανά ή συνδεθείτε ξανά.',
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(accountLoadRows[lang]);
+const assetRows: Record<Lang, string[]> = {
+  ko: ['회사 재산','최근 8분기','재산 그래프 만들기','이번 분기 재산','공지','재산 공지 완료','아직 공지된 재산이 없습니다'],
+  en: ['Company assets','Last 8 quarters','Create asset graph','Assets this quarter','Announce','Assets announced','No assets announced yet'],
+  ja: ['会社資産','直近8四半期','資産グラフ作成','今四半期の資産','公表','資産を公表しました','公表された資産はまだありません'],
+  zh: ['公司资产','最近8个季度','创建资产图表','本季度资产','公告','资产已公告','尚未公告资产'],
+  fr: ['Actifs de la société','8 derniers trimestres','Créer le graphique','Actifs du trimestre','Annoncer','Actifs annoncés','Aucun actif annoncé'],
+  ru: ['Активы компании','Последние 8 кварталов','Создать график активов','Активы за квартал','Объявить','Активы объявлены','Активы ещё не объявлены'],
+  nl: ['Bedrijfsvermogen','Laatste 8 kwartalen','Vermogensgrafiek maken','Vermogen dit kwartaal','Aankondigen','Vermogen aangekondigd','Nog geen vermogen aangekondigd'],
+  el: ['Περιουσία εταιρείας','Τελευταία 8 τρίμηνα','Δημιουργία γραφήματος','Περιουσία τριμήνου','Ανακοίνωση','Η περιουσία ανακοινώθηκε','Δεν έχει ανακοινωθεί περιουσία'],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...assetRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

@@ -29,6 +29,7 @@ export type Database = {
           plan_expires_at: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           bot_active?: boolean
           cash?: number
@@ -66,6 +67,7 @@ export type Database = {
           stock_id: string
           trigger_side: string | null
         }
+        ComputedFields: never
         Insert: {
           bucket: number
           chosen_side?: string | null
@@ -95,6 +97,7 @@ export type Database = {
           stock_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           direction?: string | null
           reference_price?: number | null
@@ -128,6 +131,7 @@ export type Database = {
           sender_id: string
           sender_name: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -159,6 +163,7 @@ export type Database = {
           owner_id: string
           stock_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -191,6 +196,7 @@ export type Database = {
           product: string
           qty: number
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           product: string
@@ -222,6 +228,7 @@ export type Database = {
           revenue: number
           sold: number
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -259,6 +266,7 @@ export type Database = {
           stock_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avg_cost?: number
           qty?: number
@@ -286,6 +294,7 @@ export type Database = {
           index_id: string
           stock_id: string
         }
+        ComputedFields: never
         Insert: {
           index_id: string
           stock_id: string
@@ -318,6 +327,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -341,6 +351,7 @@ export type Database = {
           stock_ids: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -367,6 +378,7 @@ export type Database = {
           stock_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -399,6 +411,7 @@ export type Database = {
           sentiment: string
           stock_id: string
         }
+        ComputedFields: never
         Insert: {
           news_id: string
           publication_price: number
@@ -443,6 +456,7 @@ export type Database = {
           stock_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fee_reserved?: number
@@ -491,6 +505,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_krw: number
           created_at?: string
@@ -532,6 +547,7 @@ export type Database = {
           k: string
           ts: string
         }
+        ComputedFields: never
         Insert: {
           k: string
           ts?: string
@@ -542,11 +558,42 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_asset_reports: {
+        Row: {
+          assets: number
+          created_at: string
+          quarter: number
+          stock_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assets: number
+          created_at?: string
+          quarter: number
+          stock_id: string
+        }
+        Update: {
+          assets?: number
+          created_at?: string
+          quarter?: number
+          stock_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_asset_reports_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_managers: {
         Row: {
           manager_id: string
           stock_id: string
         }
+        ComputedFields: never
         Insert: {
           manager_id: string
           stock_id: string
@@ -578,6 +625,7 @@ export type Database = {
           symbol: string
           total_shares: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delisted?: boolean
@@ -615,6 +663,7 @@ export type Database = {
           seller_id: string
           stock_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_fee?: number
           buyer_id: string
@@ -650,6 +699,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: string
           user_id: string
@@ -692,8 +742,8 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_ai_list: { Args: never; Returns: Json }
-      admin_ai_status: { Args: never; Returns: Json }
+      admin_ai_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_issue_more_shares: {
         Args: { p_shares: number; p_stock: string }
         Returns: number
@@ -764,7 +814,7 @@ export type Database = {
         Args: { p_anchor: number; p_signal: string }
         Returns: number
       }
-      ai_status: { Args: never; Returns: Json }
+      ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
       ai_trade_bias: {
         Args: {
           p_previous: number
@@ -774,16 +824,27 @@ export type Database = {
         }
         Returns: string
       }
+      announce_stock_assets: {
+        Args: { p_assets: number; p_stock: string }
+        Returns: Json
+      }
       apply_payapp_feedback: {
         Args: { p_mul_no: string; p_payment: string; p_state: string }
         Returns: undefined
+      }
+      asset_change_pct: {
+        Args: { p_current: number; p_previous: number }
+        Returns: number
       }
       assign_stock_manager: {
         Args: { p_stock: string; p_user: string }
         Returns: undefined
       }
-      bot_tick: { Args: never; Returns: undefined }
-      can_publish_world_news: { Args: never; Returns: boolean }
+      bot_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
+      can_publish_world_news: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       cancel_order: { Args: { p_order: string }; Returns: undefined }
       candles: {
         Args: { p_bucket: number; p_count: number; p_stock: string }
@@ -805,7 +866,7 @@ export type Database = {
         Returns: Json
       }
       economic_market_metrics: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           change_pct: number
           stock_id: string
@@ -841,7 +902,7 @@ export type Database = {
         Returns: Json
       }
       player_wealth_leaderboard: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cash: number
           is_self: boolean
@@ -853,7 +914,7 @@ export type Database = {
         }[]
       }
       player_wealth_leaderboard_with_country: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cash: number
           country: string
@@ -897,7 +958,7 @@ export type Database = {
         Returns: undefined
       }
       shared_market_treemaps: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           name: string
@@ -905,7 +966,7 @@ export type Database = {
         }[]
       }
       stock_info: { Args: { p_stock: string }; Returns: Json }
-      world_news_feed: { Args: never; Returns: Json }
+      world_news_feed: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never

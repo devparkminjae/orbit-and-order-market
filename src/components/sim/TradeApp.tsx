@@ -26,6 +26,7 @@ import { EconomicMarket } from "./EconomicMarket";
 import type { MarketSort } from "@/lib/market-rules";
 import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from "./AiChartControls";
+import { AssetReports } from "./AssetReports";
 import { Crown, Globe2, Search as SearchIcon } from "lucide-react";
 import { createPayAppPayment } from "@/lib/payapp.functions";
 
@@ -435,6 +436,7 @@ export function TradeApp({
                 )}
                 {tab === "news" && <WorldNewsFeed />}
                 {tab === "info" && (
+                  <>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <Stat
                       label={t("volume24h")}
@@ -451,6 +453,8 @@ export function TradeApp({
                       value={fmtNum(Number(info.data?.total_shares ?? stock.total_shares))}
                     />
                   </div>
+                  <AssetReports key={stock.id} stockId={stock.id} stockName={stock.name} currency={cur} admin={isAdmin} onDone={refreshAll} />
+                  </>
                 )}
                 {tab === "admin" && isAdmin && (
                   <AdminPanel
