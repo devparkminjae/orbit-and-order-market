@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { verifyAdminRoleRecord } from './admin-access';
 
@@ -34,4 +35,21 @@ export const getAdminPanelData = createServerFn({ method: 'POST' })
       .select('id, title').order('created_at', { ascending: false }).limit(50);
     if (error) throw error;
     return { userId: context.userId, news: data ?? [] };
+  });
+
+export const setPaymentAvailability = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ enabled: z.boolean() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const allowed = await verifyAdminRoleRecord(() => readOwnAdminRole(context));
+    if (!allowed) throw new Error('Forbidden');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { error } = await supabaseAdmin.from('app_settings').upsert({
+      key: 'payments_enabled',
+      enabled: data.enabled,
+      updated_at: new Date().toISOString(),
+      updated_by: context.userId,
+    });
+    if (error) throw error;
+    return { enabled: data.enabled };
   });

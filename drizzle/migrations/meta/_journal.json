@@ -351,6 +351,13 @@
       "when": 1796182230725,
       "tag": "0049_delist_stock_on_company_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796205504000,
+      "tag": "0050_payment_availability_control",
+      "breakpoints": true
     }
   ]
 }

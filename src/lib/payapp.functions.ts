@@ -15,10 +15,26 @@ function requiredSecret(name: string) {
   return value;
 }
 
+async function paymentsEnabled() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("app_settings")
+    .select("enabled")
+    .eq("key", "payments_enabled")
+    .maybeSingle();
+  return !error && data?.enabled === true;
+}
+
+export const getPaymentAvailability = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => ({ enabled: await paymentsEnabled() }));
+
 export const createPayAppPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => paymentInput.parse(data))
   .handler(async ({ data, context }) => {
+    if (!(await paymentsEnabled())) throw new Error("현재 결제가 잠시 중단되었습니다.");
+
     const phone = normalizeKoreanPhone(data.phone);
     if (!phone) throw new Error("휴대폰 번호를 확인해 주세요.");
 

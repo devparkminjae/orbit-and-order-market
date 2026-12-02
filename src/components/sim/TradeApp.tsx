@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAdminAccess } from "@/hooks/use-admin-access";
-import { getAdminPanelData } from "@/lib/admin.functions";
+import { getAdminPanelData, setPaymentAvailability } from "@/lib/admin.functions";
 import { AdminAccounts } from "./AdminAccounts";
 import { AdminCompanies } from "./AdminCompanies";
 import { Link } from "@tanstack/react-router";
@@ -29,7 +29,7 @@ import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from "./AiChartControls";
 import { AssetReports } from "./AssetReports";
 import { Crown, Globe2, Search as SearchIcon } from "lucide-react";
-import { createPayAppPayment } from "@/lib/payapp.functions";
+import { createPayAppPayment, getPaymentAvailability } from "@/lib/payapp.functions";
 
 export type Account = {
   id: string;
@@ -81,6 +81,12 @@ export function TradeApp({
   const [paymentPhone, setPaymentPhone] = useState("");
   const [paymentBusy, setPaymentBusy] = useState<"pro" | "pro_plus" | null>(null);
   const startPayment = useServerFn(createPayAppPayment);
+  const loadPaymentAvailability = useServerFn(getPaymentAvailability);
+  const paymentAvailability = useQuery({
+    queryKey: ["paymentAvailability"],
+    queryFn: () => loadPaymentAvailability(),
+    refetchInterval: 30_000,
+  });
   const [search, setSearch] = useState("");
   const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],refetchInterval:10000,queryFn:async()=>{
     const {data,error}=await supabase.rpc('can_publish_world_news'); if(error)throw error;return data===true;
@@ -581,21 +587,32 @@ export function TradeApp({
                 {new Date(account.plan_expires_at).toLocaleDateString("ko-KR")}까지
               </p>
             )}
-            <div>
-              <label htmlFor="payment-phone" className="mb-2 block text-sm font-semibold">
-                휴대폰 번호
-              </label>
-              <Input
-                id="payment-phone"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="010-1234-5678"
-                value={paymentPhone}
-                onChange={(event) => setPaymentPhone(event.target.value)}
-              />
-              <p className="mt-2 text-xs text-muted-foreground">결제창을 여는 데만 사용됩니다.</p>
-            </div>
-            <div className="border p-4">
+            {paymentAvailability.data?.enabled !== true ? (
+              <div className="border-y py-5">
+                <p className="font-semibold">결제가 잠시 중단되었습니다.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  결제가 다시 열리면 이 화면에서 이용권을 구매할 수 있습니다.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label htmlFor="payment-phone" className="mb-2 block text-sm font-semibold">
+                    휴대폰 번호
+                  </label>
+                  <Input
+                    id="payment-phone"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="010-1234-5678"
+                    value={paymentPhone}
+                    onChange={(event) => setPaymentPhone(event.target.value)}
+                  />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    결제창을 여는 데만 사용됩니다.
+                  </p>
+                </div>
+                <div className="border p-4">
               <div className="flex justify-between font-bold">
                 <span>PRO</span>
                 <span className="num">₩3,000{t("perMonth")}</span>
@@ -621,8 +638,8 @@ export function TradeApp({
               >
                 {paymentBusy === "pro" ? "결제창 여는 중…" : "PRO 결제"}
               </Button>
-            </div>
-            <div className="border-2 border-primary p-4">
+                </div>
+                <div className="border-2 border-primary p-4">
               <div className="flex justify-between font-bold text-primary">
                 <span>PRO+</span>
                 <span className="num">₩15,000{t("perMonth")}</span>
@@ -647,10 +664,12 @@ export function TradeApp({
               >
                 {paymentBusy === "pro_plus" ? "결제창 여는 중…" : "PRO+ 결제"}
               </Button>
-            </div>
-            <p className="text-center text-xs text-muted-foreground">
-              결제 완료 후 30일 동안 이용할 수 있습니다.
-            </p>
+                </div>
+                <p className="text-center text-xs text-muted-foreground">
+                  결제 완료 후 30일 동안 이용할 수 있습니다.
+                </p>
+              </>
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -906,6 +925,7 @@ function AdminPanel({
     return <p className="text-muted-foreground">{t("loading")}</p>;
   return (
     <div className="space-y-6">
+      <PaymentAvailabilityControl />
       <AdminAccounts userId={userId} />
       <AdminCompanies userId={userId} onDone={onDone} />
       <AiControls onDone={onDone} />
@@ -958,6 +978,53 @@ function AdminPanel({
         </Button>
       </div>
     </div>
+  );
+}
+
+function PaymentAvailabilityControl() {
+  const qc = useQueryClient();
+  const loadPaymentAvailability = useServerFn(getPaymentAvailability);
+  const changePaymentAvailability = useServerFn(setPaymentAvailability);
+  const [busy, setBusy] = useState(false);
+  const status = useQuery({
+    queryKey: ["paymentAvailability"],
+    queryFn: () => loadPaymentAvailability(),
+    refetchInterval: 30_000,
+  });
+  const enabled = status.data?.enabled === true;
+
+  async function toggle() {
+    setBusy(true);
+    try {
+      const next = await changePaymentAvailability({ data: { enabled: !enabled } });
+      qc.setQueryData(["paymentAvailability"], next);
+      toast.success(next.enabled ? "결제를 켰습니다." : "결제를 중단했습니다.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "설정을 변경하지 못했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 className="font-semibold">결제 설정</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            현재 결제는 {enabled ? "켜져 있습니다." : "중단되어 있습니다."}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant={enabled ? "destructive" : "default"}
+          disabled={busy || status.isPending}
+          onClick={toggle}
+        >
+          {busy ? "변경 중…" : enabled ? "결제 끄기" : "결제 켜기"}
+        </Button>
+      </div>
+    </section>
   );
 }
 
