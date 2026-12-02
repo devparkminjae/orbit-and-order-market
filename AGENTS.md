@@ -36,4 +36,4 @@
 - AI ticks try a shared trading lock instead of queuing; liquidity pairs always run and remaining participants rotate in bounded batches so player orders are not trapped behind whole-population work. Client ticks never overlap; logo reads are cached per session.
 - Account reads use a user-keyed query with bounded requests and retry/logout recovery; missing or deleted accounts must never leave an authenticated session on an endless loading screen.
 - Company-asset quarters append only via an admin-validated RPC that publishes its world news in the same transaction, so graph and announcement never diverge; players only read.
-- Admin-validated RPC deletes a company with inventory and sales, atomically delisting its stock so none trades orphaned.
+- Admin RPC deletes a company and atomically delists its stock.
