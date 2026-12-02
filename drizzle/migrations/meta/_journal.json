@@ -344,6 +344,13 @@
       "when": 1796178258168,
       "tag": "0048_admin_delete_company",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796182230725,
+      "tag": "0049_delist_stock_on_company_delete",
+      "breakpoints": true
     }
   ]
 }
