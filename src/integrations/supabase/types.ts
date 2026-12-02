@@ -744,6 +744,7 @@ export type Database = {
       }
       admin_ai_list: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_delete_company: { Args: { p_company: string }; Returns: Json }
       admin_issue_more_shares: {
         Args: { p_shares: number; p_stock: string }
         Returns: number

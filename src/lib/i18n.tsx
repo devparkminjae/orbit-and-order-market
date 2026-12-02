@@ -39,6 +39,7 @@ const K = [
   "permissions", "deputy", "deputyNewsOnly", "stockManager", "assignManager", "donate", "governmentSupport", "donationAmount", "transferDone", "transferHistory", "received", "sent", "noTransfers", "buyerFee", "orderFilled", "orderResting", "aiUnavailable",
   "accountLoadFailed",
   "companyAssets", "recent8Quarters", "assetChartCreate", "assetAmount", "announce", "assetAnnounced", "noAssetReports",
+  "companyManage", "deleteCompany", "companyDeleteConfirm", "companyDeleted", "noCompanies",
 ] as const;
 export type TKey = (typeof K)[number];
 
@@ -243,6 +244,17 @@ const assetRows: Record<Lang, string[]> = {
   el: ['Περιουσία εταιρείας','Τελευταία 8 τρίμηνα','Δημιουργία γραφήματος','Περιουσία τριμήνου','Ανακοίνωση','Η περιουσία ανακοινώθηκε','Δεν έχει ανακοινωθεί περιουσία'],
 };
 for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...assetRows[lang]);
+const companyAdminRows: Record<Lang, string[]> = {
+  ko: ['회사 관리','회사 삭제','회사와 재고·판매 내역이 삭제되며 되돌릴 수 없습니다. 이미 상장된 주식은 그대로 남습니다.','회사 삭제 완료','창업된 회사가 없습니다.'],
+  en: ['Companies','Delete company','The company, its inventory and sales history are deleted and cannot be restored. A stock that is already listed stays.','Company deleted','No companies yet.'],
+  ja: ['会社管理','会社を削除','会社と在庫・販売履歴が削除され、元に戻せません。上場済みの株式は残ります。','会社を削除しました','会社はまだありません。'],
+  zh: ['公司管理','删除公司','公司及其库存、销售记录将被删除且无法恢复。已上市的股票会保留。','公司已删除','还没有公司。'],
+  fr: ['Entreprises',"Supprimer l'entreprise","L'entreprise, son stock et son historique de ventes sont supprimés définitivement. Une action déjà cotée reste.",'Entreprise supprimée','Aucune entreprise.'],
+  ru: ['Компании','Удалить компанию','Компания, её склад и история продаж удаляются без возможности восстановления. Уже размещённые акции остаются.','Компания удалена','Компаний пока нет.'],
+  nl: ['Bedrijven','Bedrijf verwijderen','Het bedrijf, de voorraad en de verkoopgeschiedenis worden definitief verwijderd. Een al genoteerd aandeel blijft bestaan.','Bedrijf verwijderd','Nog geen bedrijven.'],
+  el: ['Εταιρείες','Διαγραφή εταιρείας','Η εταιρεία, το απόθεμα και το ιστορικό πωλήσεών της διαγράφονται οριστικά. Μια ήδη εισηγμένη μετοχή παραμένει.','Η εταιρεία διαγράφηκε','Δεν υπάρχουν εταιρείες.'],
+};
+for (const lang of Object.keys(rows) as Lang[]) rows[lang].push(...companyAdminRows[lang]);
 
 const DICTS: Record<Lang, Dict> = Object.fromEntries(
   Object.entries(rows).map(([lang, vals]) => [lang, Object.fromEntries(K.map((k, i) => [k, vals[i] ?? rows.en[i]]))]),

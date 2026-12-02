@@ -337,6 +337,13 @@
       "when": 1796138291170,
       "tag": "0047_stop_name_based_admin_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796178258168,
+      "tag": "0048_admin_delete_company",
+      "breakpoints": true
     }
   ]
 }

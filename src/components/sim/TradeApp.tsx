@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useAdminAccess } from "@/hooks/use-admin-access";
 import { getAdminPanelData } from "@/lib/admin.functions";
 import { AdminAccounts } from "./AdminAccounts";
+import { AdminCompanies } from "./AdminCompanies";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -906,6 +907,7 @@ function AdminPanel({
   return (
     <div className="space-y-6">
       <AdminAccounts userId={userId} />
+      <AdminCompanies userId={userId} onDone={onDone} />
       <AiControls onDone={onDone} />
       <AdminIssueStock onDone={onDone} />
       <AdminIssueMore stock={stock} onDone={onDone} />
