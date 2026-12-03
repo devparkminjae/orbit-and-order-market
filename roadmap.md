@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Show a crawlable public spectator market with charts, aggregated order books, news, indices and stock information; require login for trading and keep all account data private.
+
 - [x] Fix stalled login and AI requests: restore missing account plan schema, bounded account loading with retry/logout recovery, and stable translation callbacks to prevent tick restarts. Signed-in AI trades resumed; 1-share buy completed in 0.37s and sell completed with no seller fee. No AI population or cash reset.
 - [x] Add buyer-only 0.1% executed-trade fees split 90% to administrator and 10% to stock manager; verified 1-share fee and administrator assignment/read-back, then restored the original manager.
 - [x] Add player-to-player donations from rankings and recipient history; ordinary donation and administrator government-support transfers both completed and read back in the UI. Temporary records and roles removed.

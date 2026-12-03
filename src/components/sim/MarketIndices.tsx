@@ -10,11 +10,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useT } from "@/lib/i18n";
 import { fmtMoney, type Currency } from "@/lib/money";
 import { indexValue, canTradeInstrument, sumCandles } from "@/lib/index-rules";
+import { useSpectator, type SpectatorCandle } from '@/lib/spectator';
+import { readSpectatorMarket } from '@/lib/spectator.functions';
+import { useServerFn } from '@tanstack/react-start';
 import { CandleChart, buildCandles } from "./CandleChart";
 
 type ComponentStock = { id: string; name: string; last_price: number; delisted: boolean };
 export function MarketIndices({ stocks, currency, admin }: { stocks: ComponentStock[]; currency: Currency; admin: boolean }) {
   const t = useT();
+  const spectator = useSpectator();
   const qc = useQueryClient();
   const [open,setOpen] = useState(false);
   const [creating,setCreating] = useState(false);
@@ -22,6 +26,7 @@ export function MarketIndices({ stocks, currency, admin }: { stocks: ComponentSt
   const [selected,setSelected] = useState<string[]>([]);
   const [busy,setBusy] = useState(false);
   const indices = useQuery({ queryKey:["marketIndices"],enabled:open,queryFn:async()=>{
+    if (spectator) return spectator.indices;
     const {data,error}=await supabase.from("market_indices").select("id,name,market_index_members(stock_id)").order("created_at");
     if(error) throw error;
     return data ?? [];
@@ -57,6 +62,8 @@ export function MarketIndices({ stocks, currency, admin }: { stocks: ComponentSt
   </>;
 }
 function IndexChart({ stocks, currency }: { stocks: ComponentStock[]; currency: Currency }) {
+  const spectator = useSpectator();
+  const publicRead = useServerFn(readSpectatorMarket);
   const t = useT();
   const [range, setRange] = useState<"10m" | "1d">("10m");
   const bucket = range === "10m" ? 600 : 86400;
@@ -65,6 +72,7 @@ function IndexChart({ stocks, currency }: { stocks: ComponentStock[]; currency: 
     queryKey: ["candles", s.id, `index-${range}`, "sma-history"],
     refetchInterval: 5000,
     queryFn: async () => {
+      if (spectator) return await publicRead({ data: { kind: "candles", stock: s.id, bucket, count: count + 9 } }) as unknown as SpectatorCandle[];
       const { data, error } = await supabase.rpc("candles", { p_stock: s.id, p_bucket: bucket, p_count: count + 9 });
       if (error) throw error;
       return data ?? [];

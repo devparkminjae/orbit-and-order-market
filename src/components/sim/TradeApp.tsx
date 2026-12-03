@@ -29,6 +29,8 @@ import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from "./AiChartControls";
 import { AssetReports } from "./AssetReports";
 import { Crown, Globe2, Search as SearchIcon } from "lucide-react";
+import { useSpectator, type SpectatorCandle } from '@/lib/spectator';
+import { readSpectatorMarket } from '@/lib/spectator.functions';
 import { createPayAppPayment, getPaymentAvailability } from "@/lib/payapp.functions";
 
 export type Account = {
@@ -58,21 +60,27 @@ export function TradeApp({
   view,
   marketSort,
   selectedStock,
+  onLogin,
 }: {
   account: Account;
   refreshAccount: () => void;
   view: "trade" | "market";
   marketSort: MarketSort;
   selectedStock?: string | undefined;
+  onLogin?: () => void;
 }) {
   const t = useT();
+  const spectator = useSpectator();
+  const guest = spectator !== null;
+  const publicRead = useServerFn(readSpectatorMarket);
   const isAdmin = useAdminAccess(account.id);
   const planActive =
     !!account.plan_expires_at && new Date(account.plan_expires_at).getTime() > Date.now();
   const activePlan = planActive ? account.plan : "free";
   const hasProPlus = isAdmin || activePlan === "pro_plus";
   const qc = useQueryClient();
-  const cur = account.currency as Currency;
+  const [guestCurrency, setGuestCurrency] = useState<Currency>('USD');
+  const cur = guest ? guestCurrency : account.currency as Currency;
   const money = (n: number) => fmtMoney(n, cur);
   const [stockId, setStockId] = useState<string | null>(null);
   const [tab, setTab] = useState<"chart" | "book" | "news" | "info" | "admin">("chart");
@@ -84,15 +92,17 @@ export function TradeApp({
   const loadPaymentAvailability = useServerFn(getPaymentAvailability);
   const paymentAvailability = useQuery({
     queryKey: ["paymentAvailability"],
+    enabled: !guest,
     queryFn: () => loadPaymentAvailability(),
     refetchInterval: 30_000,
   });
   const [search, setSearch] = useState("");
-  const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],refetchInterval:10000,queryFn:async()=>{
+  const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],enabled:!guest,refetchInterval:10000,queryFn:async()=>{
     const {data,error}=await supabase.rpc('can_publish_world_news'); if(error)throw error;return data===true;
   }});
   const aiStatus = useQuery({
     queryKey: ["aiStatus"],
+    enabled: !guest,
     refetchInterval: 5000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("ai_status");
@@ -103,6 +113,7 @@ export function TradeApp({
 
   // AI traders: any connected player nudges the throttled server tick.
   useEffect(() => {
+    if (guest) return;
     let inFlight=false; let stopped=false; let failures=0;
     const tick = async () => {
       if(inFlight||stopped) return;
@@ -116,10 +127,11 @@ export function TradeApp({
     void tick();
     const id = setInterval(()=>void tick(), 5000);
     return () => {stopped=true;clearInterval(id);};
-  }, [account.id,t]);
+  }, [account.id,t,guest]);
 
   const stocks = useQuery({
     queryKey: ["stocks",account.id],
+    enabled: !guest,
     refetchInterval: 3000,
     queryFn: async () => {
       const { data, error } = await supabase.from("stocks").select("*").order("created_at");
@@ -133,7 +145,8 @@ export function TradeApp({
       )) as Stock[];
     },
   });
-  const listed = (stocks.data ?? []).filter((s) => !s.delisted || isAdmin);
+  const stockRows = spectator?.stocks ?? stocks.data ?? [];
+  const listed = stockRows.filter((s) => !s.delisted || isAdmin);
   const stock = listed.find((s) => s.id === (selectedStock ?? stockId)) ?? listed[0];
   const sid = stock?.id;
 
@@ -143,8 +156,10 @@ export function TradeApp({
     queryKey: ["candles", sid, range, "sma-history"],
     enabled: !!sid && view === 'trade' && tab === 'chart',
     refetchInterval: 4000,
+    initialData: spectator?.chart?.stockId === sid && range === "3h" ? spectator.chart.rows : undefined,
     queryFn: async () => {
       if (!sid) return [];
+      if (guest) return await publicRead({ data: { kind: "candles", stock: sid, bucket, count: count + 9 } }) as unknown as SpectatorCandle[];
       const { data, error } = await supabase.rpc("candles", {
         p_stock: sid,
         p_bucket: bucket,
@@ -158,11 +173,15 @@ export function TradeApp({
     queryKey: ["book", sid],
     enabled: !!sid && view === 'trade',
     refetchInterval: 3000,
-    queryFn: async () => sid ? (await supabase.rpc("order_book", { p_stock: sid })).data ?? [] : [],
+    queryFn: async () => {
+      if (!sid) return [];
+      if (guest) return await publicRead({ data: { kind: "book", stock: sid } }) as unknown as { side: string; price: number; qty: number }[];
+      return (await supabase.rpc("order_book", { p_stock: sid })).data ?? [];
+    },
   });
   const myOrders = useQuery({
     queryKey: ["myOrders", sid],
-    enabled: !!sid,
+    enabled: !!sid && !guest,
     refetchInterval: 3000,
     queryFn: async () => sid ?
       (
@@ -176,7 +195,7 @@ export function TradeApp({
   });
   const holding = useQuery({
     queryKey: ["holding", sid],
-    enabled: !!sid,
+    enabled: !!sid && !guest,
     refetchInterval: 3000,
     queryFn: async () => sid ?
       (await supabase.from("holdings").select("*").eq("stock_id", sid).maybeSingle()).data : null,
@@ -185,7 +204,7 @@ export function TradeApp({
     queryKey: ["info", sid],
     enabled: !!sid && tab === "info",
     refetchInterval: 6000,
-    queryFn: async () => sid ?
+    queryFn: async () => guest && sid ? await publicRead({ data: { kind: "info", stock: sid } }) as unknown as { volume_24h: number; total_shares: number; ceo?: string; ceo_net_worth?: number } : sid ?
       (await supabase.rpc("stock_info", { p_stock: sid })).data as {
         volume_24h: number;
         ceo: string | null;
@@ -195,9 +214,10 @@ export function TradeApp({
   });
 
   useEffect(() => {
+    if (guest) return;
     const id = setInterval(refreshAccount, 3000);
     return () => clearInterval(id);
-  }, [refreshAccount]);
+  }, [refreshAccount,guest]);
 
   const chartCandles = useMemo(
     () => buildCandles((candles.data ?? []) as never, bucket, count + 9, stock?.last_price ?? 1),
@@ -214,6 +234,10 @@ export function TradeApp({
   }
 
   async function setPrefs(language: string | null, currency: string | null) {
+    if (guest) {
+      if (currency && CURRENCIES.includes(currency as Currency)) setGuestCurrency(currency as Currency);
+      return;
+    }
     await supabase.rpc("set_prefs", {
       p_language: language as string,
       p_currency: currency as string,
@@ -221,7 +245,7 @@ export function TradeApp({
     refreshAccount();
   }
 
-  if (!stock) return <div className="p-10 text-muted-foreground">{t("loading")}</div>;
+  if (!stock) return <main className="p-10"><h1 className="text-2xl font-bold">SISC</h1><p className="py-6 text-muted-foreground">{t("empty")}</p>{guest && <Button onClick={onLogin}>로그인해서 거래하기</Button>}</main>;
 
   return (
     <div className="min-h-dvh pb-16">
@@ -252,6 +276,7 @@ export function TradeApp({
           </Button>
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+          {guest ? <Button size="sm" onClick={onLogin}>로그인해서 거래하기</Button> : <>
           <span className="num min-w-0 truncate text-sm text-muted-foreground">
             <span className="hidden sm:inline">{t("cash")} </span>
             <b className="text-foreground">{money(account.cash)}</b>
@@ -264,16 +289,17 @@ export function TradeApp({
               </span>
             )}
           </div>
-          <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>
+          <Button variant="ghost" size="sm" onClick={async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); }}>
             {t("logout")}
           </Button>
+          </>}
         </div>
       </header>
       <div className="flex items-center gap-2 overflow-x-auto border-b bg-background px-5 py-4 text-xs [scrollbar-width:none] sm:px-8 lg:px-10 [&::-webkit-scrollbar]:hidden">
-        <WealthRankings currency={cur} userId={account.id} cash={account.cash} administrator={isAdmin} onDone={refreshAccount} />
-        <MarketIndices stocks={stocks.data ?? []} currency={cur} admin={isAdmin} />
-        <WorldNewsButton stocks={stocks.data??[]} canPublish={publicationAccess.data===true} onDone={refreshAll} />
-        <CompanyPanel
+        {!guest && <WealthRankings currency={cur} userId={account.id} cash={account.cash} administrator={isAdmin} onDone={refreshAccount} />}
+        <MarketIndices stocks={stockRows} currency={cur} admin={isAdmin} />
+        <WorldNewsButton stocks={stockRows} canPublish={!guest && publicationAccess.data===true} onDone={refreshAll} />
+        {!guest && <CompanyPanel
           admin={hasProPlus}
           account={account}
           onDone={refreshAll}
@@ -282,8 +308,8 @@ export function TradeApp({
             setTab("chart");
             refreshAll();
           }}
-        />
-        <Button
+        />}
+        {!guest && <Button
           variant="ghost"
           size="sm"
           onClick={() => setPlansOpen(true)}
@@ -297,7 +323,7 @@ export function TradeApp({
               : activePlan === "pro"
                 ? "PRO"
                 : t("pro")}
-        </Button>
+        </Button>}
         <div className="ml-auto flex shrink-0 items-center gap-1 border-l pl-2">
           {CURRENCIES.map((c) => (
             <button
@@ -309,7 +335,7 @@ export function TradeApp({
               {c}
             </button>
           ))}
-          <select
+          {!guest && <select
             aria-label="Language"
             value={account.language ?? "ko"}
             onChange={(e) => setPrefs(e.target.value, null)}
@@ -320,11 +346,11 @@ export function TradeApp({
                 {l.label}
               </option>
             ))}
-          </select>
-          <span className="flex items-center gap-1 whitespace-nowrap px-2 text-muted-foreground">
+          </select>}
+          {!guest && <span className="flex items-center gap-1 whitespace-nowrap px-2 text-muted-foreground">
             <span className="h-2 w-2 animate-pulse rounded-full bg-up" />
             {t("aiTraders")} ×{aiStatus.data?.active_count ?? "…"}
-          </span>
+          </span>}
         </div>
       </div>
 
@@ -477,7 +503,7 @@ export function TradeApp({
 
             <aside className="min-w-0 border-b lg:row-span-2 lg:border-b-0">
               <div className="space-y-px bg-border lg:sticky lg:top-4">
-                <OrderForm
+                {guest ? <div className="bg-background px-6 py-10 lg:px-8"><Button size="lg" className="w-full" onClick={onLogin}>로그인해서 거래하기</Button></div> : <><OrderForm
                   side="buy"
                   stock={stock}
                   money={money}
@@ -492,11 +518,11 @@ export function TradeApp({
                   cur={cur}
                   onDone={refreshAll}
                   max={holding.data?.qty ?? 0}
-                />
+                /></>}
               </div>
             </aside>
 
-            <section className="min-w-0 py-10 lg:pr-10 lg:pt-12">
+            {!guest && <section className="min-w-0 py-10 lg:pr-10 lg:pt-12">
               <div className="grid gap-6 xl:grid-cols-2">
                 <div className="min-w-0">
                   <h3 className="mb-2 text-sm font-semibold text-muted-foreground">
@@ -569,7 +595,7 @@ export function TradeApp({
                   )}
                 </div>
               </div>
-            </section>
+            </section>}
           </div>
         </>
       )}

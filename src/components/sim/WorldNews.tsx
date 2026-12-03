@@ -11,10 +11,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useT, LangContext } from "@/lib/i18n";
 import { translateNews } from "@/lib/translate.functions";
 import { publishWorldNews } from "@/lib/news.functions";
+import { useSpectator } from '@/lib/spectator';
 import { newsInputSchema, type WorldNewsItem } from "@/lib/news-rules";
 
 export function useWorldNews() {
-  return useQuery({ queryKey: ["worldNews"], refetchInterval: 8000, queryFn: async () => {
+  const spectator = useSpectator();
+  return useQuery({ queryKey: ["worldNews"], initialData: spectator?.news, refetchInterval: 8000, queryFn: async () => {
+    if (spectator) return spectator.news;
     const { data, error } = await supabase.rpc("world_news_feed");
     if (error) throw error;
     return data as unknown as WorldNewsItem[];
@@ -34,6 +37,7 @@ export function WorldNewsFeed() {
 }
 
 function NewsText({ item }: { item: WorldNewsItem }) {
+  const spectator = useSpectator();
   const t = useT(); const lang = useContext(LangContext); const translate = useServerFn(translateNews);
   const [translated, setTranslated] = useState<{ title: string; body: string } | null>(null);
   const [showing, setShowing] = useState(false); const [busy, setBusy] = useState(false);
@@ -45,7 +49,7 @@ function NewsText({ item }: { item: WorldNewsItem }) {
     catch { toast.error(t("actionFailed")); } finally { setBusy(false); }
   }
   const text = showing && translated ? translated : item;
-  return <div className="min-w-0"><div className="flex items-center gap-2 text-xs text-muted-foreground"><span>{new Date(item.created_at).toLocaleString()}</span><Button size="sm" variant="ghost" className="ml-auto h-7" onClick={toggle} disabled={busy}><Languages className="size-4" />{busy ? t("loading") : t(showing ? "showOriginal" : "translate")}</Button></div><h3 className="break-words font-semibold">{text.title}</h3><p className="mt-2 whitespace-pre-wrap break-words text-sm">{text.body}</p><div className="mt-2 text-xs text-muted-foreground">{t("newsExpires")} · {new Date(item.expires_at).toLocaleString()}</div></div>;
+  return <div className="min-w-0"><div className="flex items-center gap-2 text-xs text-muted-foreground"><span>{new Date(item.created_at).toLocaleString()}</span>{!spectator && <Button size="sm" variant="ghost" className="ml-auto h-7" onClick={toggle} disabled={busy}><Languages className="size-4" />{busy ? t("loading") : t(showing ? "showOriginal" : "translate")}</Button>}</div><h3 className="break-words font-semibold">{text.title}</h3><p className="mt-2 whitespace-pre-wrap break-words text-sm">{text.body}</p><div className="mt-2 text-xs text-muted-foreground">{t("newsExpires")} · {new Date(item.expires_at).toLocaleString()}</div></div>;
 }
 
 export function WorldNewsButton({stocks,canPublish,onDone}:{stocks:{id:string;name:string;symbol:string;delisted:boolean}[];canPublish:boolean;onDone:()=>void}) {

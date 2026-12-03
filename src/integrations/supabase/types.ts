@@ -120,6 +120,36 @@ export type Database = {
           },
         ]
       }
+      app_settings: {
+        Row: {
+          enabled: boolean
+          key: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled: boolean
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cash_transfers: {
         Row: {
           amount: number
@@ -965,6 +995,15 @@ export type Database = {
           name: string
           stock_ids: string[]
         }[]
+      }
+      spectator_market_read: {
+        Args: {
+          p_bucket?: number
+          p_count?: number
+          p_kind: string
+          p_stock?: string
+        }
+        Returns: Json
       }
       stock_info: { Args: { p_stock: string }; Returns: Json }
       world_news_feed: { Args: Record<PropertyKey, never>; Returns: Json }

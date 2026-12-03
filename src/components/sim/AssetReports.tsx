@@ -8,14 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n";
 import { RATES, fmtMoney, type Currency } from "@/lib/money";
+import { useSpectator } from '@/lib/spectator';
+import { readSpectatorMarket } from '@/lib/spectator.functions';
+import { useServerFn } from '@tanstack/react-start';
 import { ASSET_QUARTERS, assetChangePct, recentQuarters, validAssets } from "@/lib/asset-report-rules";
 
 const W = 640, H = 220, PAD_X = 44, TOP = 30, BOTTOM = 34;
 
 export function AssetReports({ stockId, stockName, currency, admin, onDone }: { stockId: string; stockName: string; currency: Currency; admin: boolean; onDone: () => void }) {
   const t = useT(); const qc = useQueryClient();
+  const spectator = useSpectator();
+  const publicRead = useServerFn(readSpectatorMarket);
   const [open, setOpen] = useState(false); const [amount, setAmount] = useState(""); const [busy, setBusy] = useState(false);
   const reports = useQuery({ queryKey: ["assetReports", stockId], queryFn: async () => {
+    if (spectator) return await publicRead({ data: { kind: "reports", stock: stockId } }) as unknown as { quarter: number; assets: number }[];
     const { data, error } = await supabase.from("stock_asset_reports").select("quarter,assets").eq("stock_id", stockId).order("quarter", { ascending: false }).limit(ASSET_QUARTERS + 1);
     if (error) throw error;
     return (data ?? []).map((r) => ({ quarter: r.quarter, assets: Number(r.assets) }));

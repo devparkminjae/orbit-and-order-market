@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { fmtNum } from "@/lib/money";
 import { sortMarketStocks, marketLabel, type MarketSort, type MarketMetric } from "@/lib/market-rules";
+import { useSpectator } from '@/lib/spectator';
 import { MarketTreemap } from "./MarketTreemap";
 
 type StockRow = { id: string; name: string; symbol: string; market: string; logo_url: string | null; last_price: number; total_shares: number; delisted: boolean };
@@ -15,9 +16,12 @@ export function EconomicMarket({ stocks, sort, search, onSearch, onSelect, money
   stocks: StockRow[]; sort: MarketSort; search: string; onSearch: (value: string) => void; onSelect: (id: string) => void; money: (value: number) => string; admin: boolean;
 }) {
   const t = useT();
+  const spectator = useSpectator();
   const metrics = useQuery({
     queryKey: ["economicMarketMetrics"], refetchInterval: 6000,
+    initialData: spectator?.metrics,
     queryFn: async (): Promise<MarketMetric[]> => {
+      if (spectator) return spectator.metrics;
       const { data, error } = await supabase.rpc("economic_market_metrics");
       if (error) throw error;
       return (data ?? []).map(row => ({ stock_id: row.stock_id, trading_value: Number(row.trading_value), volume: Number(row.volume), change_pct: Number(row.change_pct) }));

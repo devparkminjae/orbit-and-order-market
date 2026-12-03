@@ -10,10 +10,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { marketTiles, type MarketMetric, type MarketShareStock } from "@/lib/market-rules";
+import { useSpectator } from '@/lib/spectator';
 import { canSaveTreemap } from "@/lib/treemap-rules";
 
 export function MarketTreemap({ stocks, metrics, onSelect, admin }: { stocks: MarketShareStock[]; metrics: MarketMetric[]; onSelect: (id: string) => void; admin: boolean }) {
   const t = useT();
+  const spectator = useSpectator();
   const qc = useQueryClient();
   const [activeId, setActiveId] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -23,7 +25,9 @@ export function MarketTreemap({ stocks, metrics, onSelect, admin }: { stocks: Ma
   const [busy, setBusy] = useState(false);
   const saved = useQuery({
     queryKey: ["marketTreemaps"], refetchInterval: 6000,
+    initialData: spectator?.treemaps,
     queryFn: async () => {
+      if (spectator) return spectator.treemaps;
       const { data, error } = await supabase.rpc("shared_market_treemaps");
       if (error) throw error;
       return data ?? [];

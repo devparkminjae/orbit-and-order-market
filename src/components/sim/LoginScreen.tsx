@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { nameToEmail, toAuthPassword } from "@/lib/money";
 
-export function LoginScreen() {
+export function LoginScreen({ compact = false }: { compact?: boolean }) {
   const [name, setName] = useState("");
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
@@ -36,8 +36,8 @@ export function LoginScreen() {
   }
 
   return (
-    <main className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(28rem,0.65fr)]">
-      <section className="flex min-h-[48vh] flex-col bg-background text-foreground lg:min-h-dvh">
+    <main className={compact ? "w-full" : "min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(28rem,0.65fr)]"}>
+      {!compact && <section className="flex min-h-[48vh] flex-col bg-background text-foreground lg:min-h-dvh">
         <header className="border-b border-foreground/20 px-7 py-7 sm:px-12 lg:px-16 xl:px-20">
           <strong className="tracking-[-0.02em]">SISC EXCHANGE</strong>
         </header>
@@ -50,11 +50,11 @@ export function LoginScreen() {
             <span className="text-primary">SISC</span>
           </h1>
         </div>
-      </section>
+      </section>}
 
       <form
         onSubmit={submit}
-        className="flex min-h-[52vh] flex-col justify-center bg-background px-7 py-12 sm:px-12 sm:py-16 lg:min-h-dvh lg:border-l lg:px-16 xl:px-20"
+        className={compact ? "bg-background py-4" : "flex min-h-[52vh] flex-col justify-center bg-background px-7 py-12 sm:px-12 sm:py-16 lg:min-h-dvh lg:border-l lg:px-16 xl:px-20"}
       >
         <div className="mx-auto w-full max-w-md">
           <div className="mb-10 border-b-2 border-foreground pb-5 sm:mb-14">

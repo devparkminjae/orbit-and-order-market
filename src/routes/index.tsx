@@ -7,10 +7,21 @@ import { TradeApp, type Account } from "@/components/sim/TradeApp";
 import { LANGS, LangContext, type Lang } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { detectCountry } from "@/lib/country.functions";
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { requirePlayerAccount } from '@/lib/account-loading';
 import { useT } from '@/lib/i18n';
+
+import { getSpectatorSnapshot } from '@/lib/spectator.functions';
+import { SpectatorContext } from '@/lib/spectator';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+const spectatorOptions = (stock?: string) => queryOptions({
+  queryKey: ['spectatorSnapshot', stock ?? 'default'],
+  queryFn: () => getSpectatorSnapshot({ data: stock ? { stock } : {} }),
+  staleTime: 10000,
+});
+const spectatorAccount: Account = { id: '', username: '', cash: 0, language: 'ko', currency: 'USD', plan: 'free', plan_expires_at: null };
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -28,19 +39,21 @@ export const Route = createFileRoute("/")({
     stock: typeof search["stock"] === "string" ? search["stock"] : undefined,
   }),
   staticData: { sitemap: true },
+  loaderDeps: ({ search }) => ({ stock: search.stock }),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(spectatorOptions(deps.stock)),
   head: () => ({
     meta: [
       { title: "모의주식 — SISC 온라인 주식 게임" },
       {
         name: "description",
         content:
-          "SISC 모의주식 게임. 가상 자금 $5,000로 시작하고 전 세계 플레이어 및 AI와 같은 시장에서 거래하세요. 주문 체결로 움직이는 주가와 닉네임 재산 순위를 만나보세요.",
+          "SISC 모의주식 시장의 종목, 차트, 호가와 세계 뉴스를 로그인 없이 관전하세요. 로그인하면 가상 자금 $5,000로 플레이어 및 AI와 거래할 수 있습니다.",
       },
       { property: "og:title", content: "모의주식 — SISC 온라인 주식 게임" },
       {
         property: "og:description",
         content:
-          "가상 $5,000로 시작하는 SISC 모의주식 게임. 플레이어와 AI가 함께 거래하는 공유시장과 닉네임 재산 순위.",
+          "로그인 없이 보는 SISC 모의주식 시장, 종목 차트와 세계 뉴스. 로그인하면 가상 $5,000로 거래를 시작할 수 있습니다.",
       },
       { property: "og:url", content: "https://orbit-and-order-market.lovable.app/" },
       { property: "og:type", content: "website" },
@@ -55,6 +68,8 @@ function Index() {
   const search = Route.useSearch();
   const t = useT();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const snapshot = useSuspenseQuery({ ...spectatorOptions(search.stock), refetchInterval: session ? false : 10000 });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session)).catch(() => setSession(null));
@@ -85,8 +100,10 @@ function Index() {
   const account = accountQuery.data;
   const refreshAccount = useCallback(() => { void accountQuery.refetch(); }, [accountQuery.refetch]);
 
-  if (session === undefined) return <LoginScreen />;
-  if (!session) return <LoginScreen />;
+  if (!session) return <LangContext.Provider value="ko"><SpectatorContext.Provider value={snapshot.data}>
+    <TradeApp account={spectatorAccount} refreshAccount={() => {}} view={search.view ?? 'trade'} marketSort={search.sort ?? 'value'} selectedStock={search.stock} onLogin={() => setLoginOpen(true)} />
+    <Dialog open={loginOpen} onOpenChange={setLoginOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>로그인해서 거래하기</DialogTitle></DialogHeader><LoginScreen compact /></DialogContent></Dialog>
+  </SpectatorContext.Provider></LangContext.Provider>;
   if (!account && accountQuery.isError) return <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
     <h1 className="text-2xl font-bold">SISC</h1>
     <p role="alert" className="text-muted-foreground">{t('accountLoadFailed')}</p>

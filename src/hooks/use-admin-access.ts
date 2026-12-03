@@ -9,6 +9,7 @@ export function useAdminAccess(userId: string) {
   const ensureAccess = useServerFn(getAdminAccess);
   const access = useQuery({
     queryKey: ['adminAccess', userId],
+    enabled: !!userId,
     queryFn: async () => {
       try {
         const serverAccess = await ensureAccess();

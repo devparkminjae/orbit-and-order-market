@@ -37,3 +37,4 @@
 - Account reads use a user-keyed query with bounded requests and retry/logout recovery; missing or deleted accounts must never leave an authenticated session on an endless loading screen.
 - Company-asset quarters append only via an admin-validated RPC that publishes its world news in the same transaction, so graph and announcement never diverge; players only read.
 - Admin RPC deletes a company and atomically delists its stock.
+- Public spectators reuse trading views through bounded read-only projections; SSR loads listed market data, while account reads, AI ticks and all mutations remain authenticated.
