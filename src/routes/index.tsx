@@ -7,7 +7,7 @@ import { TradeApp, type Account } from "@/components/sim/TradeApp";
 import { LANGS, LangContext, type Lang } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { detectCountry } from "@/lib/country.functions";
-import { useQuery, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
+import { useQuery, queryOptions } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { requirePlayerAccount } from '@/lib/account-loading';
 import { useT } from '@/lib/i18n';
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/")({
   }),
   staticData: { sitemap: true },
   loaderDeps: ({ search }) => ({ stock: search.stock }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(spectatorOptions(deps.stock)),
+  loader: ({ deps }) => getSpectatorSnapshot({ data: deps.stock ? { stock: deps.stock } : {} }),
   head: () => ({
     meta: [
       { title: "모의주식 — SISC 온라인 주식 게임" },
@@ -69,7 +69,9 @@ function Index() {
   const t = useT();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [loginOpen, setLoginOpen] = useState(false);
-  const snapshot = useSuspenseQuery({ ...spectatorOptions(search.stock), refetchInterval: session ? false : 10000 });
+  const initialSnapshot = Route.useLoaderData();
+  // The router carries the server snapshot to the browser, so both render identical market data.
+  const snapshot = useQuery({ ...spectatorOptions(search.stock), initialData: initialSnapshot, enabled: session === null, refetchInterval: 10000 });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session)).catch(() => setSession(null));

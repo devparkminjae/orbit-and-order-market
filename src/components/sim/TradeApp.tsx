@@ -156,7 +156,7 @@ export function TradeApp({
     queryKey: ["candles", sid, range, "sma-history"],
     enabled: !!sid && view === 'trade' && tab === 'chart',
     refetchInterval: 4000,
-    initialData: spectator?.chart?.stockId === sid && range === "3h" ? spectator.chart.rows : undefined,
+    ...(spectator?.chart && spectator.chart.stockId === sid && range === "3h" ? { initialData: spectator.chart.rows } : {}),
     queryFn: async () => {
       if (!sid) return [];
       if (guest) return await publicRead({ data: { kind: "candles", stock: sid, bucket, count: count + 9 } }) as unknown as SpectatorCandle[];

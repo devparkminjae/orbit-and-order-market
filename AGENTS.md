@@ -15,7 +15,7 @@
 - Chart indicators use existing candle read RPCs with nine preceding candles to warm up the exact ten-candle SMA from the visible range's start, including composite indices; traded quantities drive volume and no orders or prices are mutated.
 - World news is analyzed once server-side after administrator validation, then published atomically with per-stock sentiment and publication prices; bot_tick uses the newest unexpired signal, cancelling opposite reservations through existing order RPCs without writing prices.
 - News visibility and AI signals expire after five days; authenticated managed cleanup removes expired rows hourly, so no account data or cleanup privileges are exposed to callers.
-- Sitemap paths derive from explicit route staticData decisions; include only the public entry page and never authenticated trading data, so discovery cannot expose accounts.
+- Sitemap paths derive from route staticData; list only the public entry page so discovery cannot expose accounts.
 - Composite indices live separately from tradable stocks, with authenticated shared reads and admin-validated creation; their displayed value sums current component prices and they never enter order or AI paths.
 - Fully filled order rows are deleted in one batch per placement after their trades are recorded; retain open and partially filled reservations, cancelled orders, and the independent trades history so charts and balances remain intact.
 - Player wealth rankings are read through an authenticated PostgreSQL RPC exposing nicknames, server-detected country and calculated wealth only; count both buy cash and sell share reservations at last prices (including delisted holdings), excluding bots, so orders do not hide wealth or disclose account identities. Preserve the legacy RPC for deployed clients.
@@ -34,7 +34,7 @@
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.
 - Buyer commissions reserve with limit principal and refund on cancellation; settlement and per-stock assignment use protected RPCs, never browser balances. Donations use idempotent request IDs and participant-only history to prevent duplicate transfers and disclosure.
 - AI ticks try a shared trading lock instead of queuing; liquidity pairs always run and remaining participants rotate in bounded batches so player orders are not trapped behind whole-population work. Client ticks never overlap; logo reads are cached per session.
-- Account reads use a user-keyed query with bounded requests and retry/logout recovery; missing or deleted accounts must never leave an authenticated session on an endless loading screen.
+- Account reads are user-keyed with bounded retry and logout recovery, so a missing account never loads forever.
 - Company-asset quarters append only via an admin-validated RPC that publishes its world news in the same transaction, so graph and announcement never diverge; players only read.
 - Admin RPC deletes a company and atomically delists its stock.
-- Public spectators reuse trading views through bounded read-only projections; SSR loads listed market data, while account reads, AI ticks and all mutations remain authenticated.
+- Signed-out spectators read one bounded anon RPC via SSR; accounts, AI ticks and mutations stay authenticated.

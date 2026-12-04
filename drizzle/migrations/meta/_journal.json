@@ -365,6 +365,13 @@
       "when": 1796306801644,
       "tag": "0051_public_spectator_market_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796374527076,
+      "tag": "0052_fix_spectator_candles",
+      "breakpoints": true
     }
   ]
 }
