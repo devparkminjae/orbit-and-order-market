@@ -6,7 +6,7 @@ export const PAYAPP_PLANS = {
 export type PayAppPlan = keyof typeof PAYAPP_PLANS;
 
 export function isPayAppPlan(value: unknown): value is PayAppPlan {
-  return typeof value === "string" && value in PAYAPP_PLANS;
+  return typeof value === "string" && Object.hasOwn(PAYAPP_PLANS, value);
 }
 
 export function normalizeKoreanPhone(value: string) {

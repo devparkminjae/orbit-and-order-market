@@ -289,6 +289,48 @@ export type Database = {
           },
         ]
       }
+      daily_dividends: {
+        Row: {
+          amount: number
+          created_at: string
+          dividend_date: string
+          id: string
+          plan: string
+          rate: number
+          stock_value: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          dividend_date: string
+          id?: string
+          plan: string
+          rate: number
+          stock_value: number
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          dividend_date?: string
+          id?: string
+          plan?: string
+          rate?: number
+          stock_value?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_dividends_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holdings: {
         Row: {
           avg_cost: number
@@ -315,6 +357,64 @@ export type Database = {
             columns: ["stock_id"]
             isOneToOne: false
             referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leveraged_positions: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          entry_price: number
+          exit_price: number | null
+          id: string
+          margin: number
+          multiplier: number
+          payout: number | null
+          state: string
+          stock_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          entry_price: number
+          exit_price?: number | null
+          id?: string
+          margin: number
+          multiplier: number
+          payout?: number | null
+          state?: string
+          stock_id: string
+          user_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          entry_price?: number
+          exit_price?: number | null
+          id?: string
+          margin?: number
+          multiplier?: number
+          payout?: number | null
+          state?: string
+          stock_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leveraged_positions_stock_id_fkey"
+            columns: ["stock_id"]
+            isOneToOne: false
+            referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leveraged_positions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
         ]
@@ -761,6 +861,16 @@ export type Database = {
         Args: { p_fee: number; p_stock: string }
         Returns: undefined
       }
+      _leveraged_value: {
+        Args: {
+          p_current: number
+          p_entry: number
+          p_margin: number
+          p_multiplier: number
+        }
+        Returns: number
+      }
+      _paid_plan_at: { Args: { p_at: string; p_user: string }; Returns: string }
       _place_order: {
         Args: {
           p_price: number
@@ -772,6 +882,7 @@ export type Database = {
         }
         Returns: Json
       }
+      _sync_paid_plan: { Args: { p_user: string }; Returns: undefined }
       admin_ai_list: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_ai_status: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_delete_company: { Args: { p_company: string }; Returns: Json }
@@ -888,9 +999,17 @@ export type Database = {
           v: number
         }[]
       }
+      close_leveraged_position: {
+        Args: { p_position: string }
+        Returns: number
+      }
       create_market_index: {
         Args: { p_name: string; p_stocks: string[] }
         Returns: string
+      }
+      distribute_daily_dividends: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       donate_cash: {
         Args: { p_amount: number; p_recipient: string; p_request: string }
@@ -909,9 +1028,17 @@ export type Database = {
         Args: { p_logo_path?: string; p_name: string }
         Returns: string
       }
+      has_active_plan: {
+        Args: { _required: string; _uid: string }
+        Returns: boolean
+      }
       is_admin: { Args: { _uid: string }; Returns: boolean }
       list_company: {
         Args: { p_market?: string; p_price: number; p_shares: number }
+        Returns: string
+      }
+      open_leveraged_position: {
+        Args: { p_margin: number; p_multiplier: number; p_stock: string }
         Returns: string
       }
       order_book: {
@@ -957,6 +1084,7 @@ export type Database = {
           username: string
         }[]
       }
+      premium_status: { Args: Record<PropertyKey, never>; Returns: Json }
       produce_product: {
         Args: { p_product: string; p_qty: number }
         Returns: undefined

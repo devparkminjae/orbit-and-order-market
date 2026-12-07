@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiPayappFeedbackRouteImport } from './routes/api/payapp/feedback'
 import { Route as ApiPublicNewsCleanupRouteImport } from './routes/api/public/news-cleanup'
+import { Route as ApiPublicPayappFeedbackRouteImport } from './routes/api/public/payapp/feedback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const ApiPublicNewsCleanupRoute = ApiPublicNewsCleanupRouteImport.update({
   path: '/api/public/news-cleanup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPayappFeedbackRoute = ApiPublicPayappFeedbackRouteImport.update({
+  id: '/api/public/payapp/feedback',
+  path: '/api/public/payapp/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/payapp/feedback': typeof ApiPayappFeedbackRoute
   '/api/public/news-cleanup': typeof ApiPublicNewsCleanupRoute
+  '/api/public/payapp/feedback': typeof ApiPublicPayappFeedbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/payapp/feedback': typeof ApiPayappFeedbackRoute
   '/api/public/news-cleanup': typeof ApiPublicNewsCleanupRoute
+  '/api/public/payapp/feedback': typeof ApiPublicPayappFeedbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,19 +61,30 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/payapp/feedback': typeof ApiPayappFeedbackRoute
   '/api/public/news-cleanup': typeof ApiPublicNewsCleanupRoute
+  '/api/public/payapp/feedback': typeof ApiPublicPayappFeedbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/sitemap.xml' | '/api/payapp/feedback' | '/api/public/news-cleanup'
+    | '/'
+    | '/sitemap.xml'
+    | '/api/payapp/feedback'
+    | '/api/public/news-cleanup'
+    | '/api/public/payapp/feedback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sitemap.xml' | '/api/payapp/feedback' | '/api/public/news-cleanup'
+  to:
+    | '/'
+    | '/sitemap.xml'
+    | '/api/payapp/feedback'
+    | '/api/public/news-cleanup'
+    | '/api/public/payapp/feedback'
   id:
     | '__root__'
     | '/'
     | '/sitemap.xml'
     | '/api/payapp/feedback'
     | '/api/public/news-cleanup'
+    | '/api/public/payapp/feedback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -73,6 +92,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPayappFeedbackRoute: typeof ApiPayappFeedbackRoute
   ApiPublicNewsCleanupRoute: typeof ApiPublicNewsCleanupRoute
+  ApiPublicPayappFeedbackRoute: typeof ApiPublicPayappFeedbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -105,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNewsCleanupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payapp/feedback': {
+      id: '/api/public/payapp/feedback'
+      path: '/api/public/payapp/feedback'
+      fullPath: '/api/public/payapp/feedback'
+      preLoaderRoute: typeof ApiPublicPayappFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -113,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPayappFeedbackRoute: ApiPayappFeedbackRoute,
   ApiPublicNewsCleanupRoute: ApiPublicNewsCleanupRoute,
+  ApiPublicPayappFeedbackRoute: ApiPublicPayappFeedbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

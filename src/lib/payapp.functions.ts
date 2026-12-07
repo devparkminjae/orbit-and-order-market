@@ -64,8 +64,8 @@ export const createPayAppPayment = createServerFn({ method: "POST" })
       price: String(plan.amount),
       recvphone: phone,
       smsuse: "n",
-      feedbackurl: `${siteUrl}/api/payapp/feedback`,
-      returnurl: siteUrl,
+      feedbackurl: `${siteUrl}/api/public/payapp/feedback`,
+      returnurl: `${siteUrl}/?payment=return`,
       var1: paymentId,
       var2: data.plan,
       openpaytype: "card,kakaopay,naverpay,applepay,payco,tosspay,rbank",
@@ -87,6 +87,11 @@ export const createPayAppPayment = createServerFn({ method: "POST" })
     if (!response.ok || result.get("state") !== "1" || !mulNo || !payUrl) {
       await supabaseAdmin.from("payments").update({ state: "failed" }).eq("id", paymentId);
       throw new Error(result.get("errorMessage") || "결제창을 열지 못했습니다.");
+    }
+    const paymentUrl = new URL(payUrl);
+    if (paymentUrl.protocol !== 'https:' || !(paymentUrl.hostname === 'payapp.kr' || paymentUrl.hostname.endsWith('.payapp.kr'))) {
+      await supabaseAdmin.from('payments').update({ state: 'failed' }).eq('id',paymentId).eq('state','creating');
+      throw new Error('결제창 주소를 확인하지 못했습니다.');
     }
 
     const updated = await supabaseAdmin

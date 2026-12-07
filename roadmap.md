@@ -1,5 +1,7 @@
 # SISC Mock Exchange Roadmap
 
+- [ ] Paid versions: existing PayApp 30-day passes, safe confirmation/cancellation, automatic offline Pro 5% / Pro+ 10% daily dividends, Pro x2/x3 and Pro+ x5/x10/inverse positions with zero-value liquidation, Pro+ company access, and focused signed-in checks. Payments remain off until the administrator enables them.
+
 - [x] Public spectator first screen: signed-out visitors and crawlers get the server-rendered market, chart, order book, news, indices and stock info; order forms are replaced by a login button. Verified signed-out in the browser; signed-in trading not re-checked.
 
 - [x] Fix stalled login and AI requests: restore missing account plan schema, bounded account loading with retry/logout recovery, and stable translation callbacks to prevent tick restarts. Signed-in AI trades resumed; 1-share buy completed in 0.37s and sell completed with no seller fee. No AI population or cash reset.

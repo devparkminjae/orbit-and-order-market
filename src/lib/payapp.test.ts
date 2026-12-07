@@ -12,6 +12,8 @@ describe("PayApp helpers", () => {
     expect(isPayAppPlan("pro_plus")).toBe(true);
     expect(isPayAppPlan("pro_plus_test")).toBe(false);
     expect(isPayAppPlan("free")).toBe(false);
+    expect(isPayAppPlan("toString")).toBe(false);
+    expect(isPayAppPlan("__proto__")).toBe(false);
   });
 
   it("normalizes Korean mobile numbers", () => {
