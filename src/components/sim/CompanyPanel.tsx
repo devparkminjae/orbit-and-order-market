@@ -17,7 +17,7 @@ import { companyLogoUrl } from '@/lib/company-media';
 import { detectCountry } from '@/lib/country.functions';
 import type { Account } from './TradeApp';
 
-export function CompanyPanel({ admin, account, onDone, onListed }: { admin: boolean; account: Account; onDone: () => void; onListed: (id: string) => void }) {
+export function CompanyPanel({ canOperate, account, onDone, onListed }: { canOperate: boolean; account: Account; onDone: () => void; onListed: (id: string) => void }) {
   const t = useT(); const qc = useQueryClient(); const cur = account.currency as Currency; const lang = useContext(LangContext);
   const money = (n: number) => fmtMoney(n, cur);
   const [open, setOpen] = useState(false); const [name, setName] = useState('');
@@ -50,7 +50,7 @@ export function CompanyPanel({ admin, account, onDone, onListed }: { admin: bool
     if (!file) { setPreview(null); return; }
     const url = URL.createObjectURL(file); setPreview(url); return () => URL.revokeObjectURL(url);
   }, [file]);
-  useEffect(() => { if (open && admin) detect().then(setCountry).catch(() => setCountry(null)); }, [open, admin, detect]);
+  useEffect(() => { if (open && canOperate) detect().then(setCountry).catch(() => setCountry(null)); }, [open, canOperate, detect]);
   useEffect(() => { if (!marketChosen) setMarket(defaultListingMarket(country)); }, [country, marketChosen]);
   useEffect(() => { const p = PRODUCTS.find(p => p.id === productId); if (p) setPrice(String(Number((p.cost * 1.1 * RATES[cur]).toFixed(4)))); setIssuePrice(String(RATES[cur])); }, [cur, productId]);
   const product = PRODUCTS.find(p => p.id === productId) ?? PRODUCTS[0];
@@ -83,7 +83,7 @@ export function CompanyPanel({ admin, account, onDone, onListed }: { admin: bool
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
         <DialogHeader><DialogTitle className="flex items-center gap-3">{(logo.data || preview) && <img src={logo.data ?? preview ?? ''} alt={t('logo')} className="size-10 rounded object-cover" />}{company.data?.name ?? t('foundCompany')}</DialogTitle><DialogDescription>{company.data ? (company.data.stock_id ? t('listed') : t('unlisted')) : 'PRO+'}</DialogDescription></DialogHeader>
-        {!admin ? <p className="py-6 text-muted-foreground">{t('companyAccess')}</p> : !company.data ? <form className="space-y-4" onSubmit={e => { e.preventDefault(); found(); }}>
+        {!canOperate ? <p className="py-6 text-muted-foreground">{t('companyAccess')}</p> : !company.data ? <form className="space-y-4" onSubmit={e => { e.preventDefault(); found(); }}>
           <label className="block space-y-2"><span className="text-sm">{t('companyName')}</span><Input value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={40} required /></label>
           <label className="block space-y-2"><span className="flex items-center gap-2 text-sm"><Upload className="size-4" />{t('logo')}</span><Input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => {
             const f = e.target.files?.[0]; if (!f) { setFile(null); return; }

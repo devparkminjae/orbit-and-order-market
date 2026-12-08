@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "owner logo upload" ON storage.objects;
+CREATE POLICY "owner logo upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='company-logos' AND (storage.foldername(name))[1]=auth.uid()::text AND public.has_active_plan(auth.uid(),'pro_plus'));

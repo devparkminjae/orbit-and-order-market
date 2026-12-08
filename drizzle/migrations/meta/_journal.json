@@ -379,6 +379,13 @@
       "when": 1796632386752,
       "tag": "0053_paid_versions_entitlements_dividends_and_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796726060324,
+      "tag": "0054_allow_paid_company_logo_uploads",
+      "breakpoints": true
     }
   ]
 }

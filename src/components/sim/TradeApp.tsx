@@ -31,7 +31,10 @@ import { AssetReports } from "./AssetReports";
 import { Crown, Globe2, Search as SearchIcon } from "lucide-react";
 import { useSpectator, type SpectatorCandle } from '@/lib/spectator';
 import { readSpectatorMarket } from '@/lib/spectator.functions';
-import { createPayAppPayment, getPaymentAvailability } from "@/lib/payapp.functions";
+import { getPaymentAvailability } from "@/lib/payapp.functions";
+import { usePremiumStatus } from "@/hooks/use-premium-status";
+import { PlansDialog } from "./PlansDialog";
+import { DividendHistory, LeveragePanel } from "./PremiumTrading";
 
 export type Account = {
   id: string;
@@ -74,9 +77,8 @@ export function TradeApp({
   const guest = spectator !== null;
   const publicRead = useServerFn(readSpectatorMarket);
   const isAdmin = useAdminAccess(account.id);
-  const planActive =
-    !!account.plan_expires_at && new Date(account.plan_expires_at).getTime() > Date.now();
-  const activePlan = planActive ? account.plan : "free";
+  const premium = usePremiumStatus(account.id, !guest);
+  const activePlan = premium.data?.plan ?? "free";
   const hasProPlus = isAdmin || activePlan === "pro_plus";
   const qc = useQueryClient();
   const [guestCurrency, setGuestCurrency] = useState<Currency>('USD');
@@ -86,16 +88,9 @@ export function TradeApp({
   const [tab, setTab] = useState<"chart" | "book" | "news" | "info" | "admin">("chart");
   const [range, setRange] = useState<"3h" | "1d">("3h");
   const [plansOpen, setPlansOpen] = useState(false);
-  const [paymentPhone, setPaymentPhone] = useState("");
-  const [paymentBusy, setPaymentBusy] = useState<"pro" | "pro_plus" | null>(null);
-  const startPayment = useServerFn(createPayAppPayment);
-  const loadPaymentAvailability = useServerFn(getPaymentAvailability);
-  const paymentAvailability = useQuery({
-    queryKey: ["paymentAvailability"],
-    enabled: !guest,
-    queryFn: () => loadPaymentAvailability(),
-    refetchInterval: 30_000,
-  });
+  useEffect(() => {
+    if (!guest && new URLSearchParams(window.location.search).get('payment') === 'return') setPlansOpen(true);
+  }, [guest]);
   const [search, setSearch] = useState("");
   const publicationAccess=useQuery({queryKey:['publicationAccess',account.id],enabled:!guest,refetchInterval:10000,queryFn:async()=>{
     const {data,error}=await supabase.rpc('can_publish_world_news'); if(error)throw error;return data===true;
@@ -300,7 +295,7 @@ export function TradeApp({
         <MarketIndices stocks={stockRows} currency={cur} admin={isAdmin} />
         <WorldNewsButton stocks={stockRows} canPublish={!guest && publicationAccess.data===true} onDone={refreshAll} />
         {!guest && <CompanyPanel
-          admin={hasProPlus}
+          canOperate={hasProPlus}
           account={account}
           onDone={refreshAll}
           onListed={(id) => {
@@ -324,6 +319,7 @@ export function TradeApp({
                 ? "PRO"
                 : t("pro")}
         </Button>}
+        {!guest && <DividendHistory userId={account.id} currency={cur} />}
         <div className="ml-auto flex shrink-0 items-center gap-1 border-l pl-2">
           {CURRENCIES.map((c) => (
             <button
@@ -518,7 +514,9 @@ export function TradeApp({
                   cur={cur}
                   onDone={refreshAll}
                   max={holding.data?.qty ?? 0}
-                /></>}
+                />
+                <LeveragePanel key={stock.id} userId={account.id} stock={stock} currency={cur} cash={account.cash} onDone={refreshAll} onPlans={() => setPlansOpen(true)} />
+                </>}
               </div>
             </aside>
 
@@ -600,105 +598,7 @@ export function TradeApp({
         </>
       )}
 
-      {/* Plans dialog */}
-      <Dialog open={plansOpen} onOpenChange={setPlansOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("plansTitle")}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            {activePlan !== "free" && account.plan_expires_at && (
-              <p className="border-y py-3 text-sm">
-                현재 {activePlan === "pro_plus" ? "PRO+" : "PRO"} ·{" "}
-                {new Date(account.plan_expires_at).toLocaleDateString("ko-KR")}까지
-              </p>
-            )}
-            {paymentAvailability.data?.enabled !== true ? (
-              <div className="border-y py-5">
-                <p className="font-semibold">결제가 잠시 중단되었습니다.</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  결제가 다시 열리면 이 화면에서 이용권을 구매할 수 있습니다.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <label htmlFor="payment-phone" className="mb-2 block text-sm font-semibold">
-                    휴대폰 번호
-                  </label>
-                  <Input
-                    id="payment-phone"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="010-1234-5678"
-                    value={paymentPhone}
-                    onChange={(event) => setPaymentPhone(event.target.value)}
-                  />
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    결제창을 여는 데만 사용됩니다.
-                  </p>
-                </div>
-                <div className="border p-4">
-              <div className="flex justify-between font-bold">
-                <span>PRO</span>
-                <span className="num">₩3,000{t("perMonth")}</span>
-              </div>
-              <Button
-                className="mt-4 w-full"
-                variant="outline"
-                disabled={paymentBusy !== null}
-                onClick={async () => {
-                  setPaymentBusy("pro");
-                  try {
-                    const result = await startPayment({
-                      data: { plan: "pro", phone: paymentPhone },
-                    });
-                    window.location.assign(result.payUrl);
-                  } catch (error) {
-                    toast.error(
-                      error instanceof Error ? error.message : "결제창을 열지 못했습니다.",
-                    );
-                    setPaymentBusy(null);
-                  }
-                }}
-              >
-                {paymentBusy === "pro" ? "결제창 여는 중…" : "PRO 결제"}
-              </Button>
-                </div>
-                <div className="border-2 border-primary p-4">
-              <div className="flex justify-between font-bold text-primary">
-                <span>PRO+</span>
-                <span className="num">₩15,000{t("perMonth")}</span>
-              </div>
-              <Button
-                className="mt-4 w-full"
-                disabled={paymentBusy !== null}
-                onClick={async () => {
-                  setPaymentBusy("pro_plus");
-                  try {
-                    const result = await startPayment({
-                      data: { plan: "pro_plus", phone: paymentPhone },
-                    });
-                    window.location.assign(result.payUrl);
-                  } catch (error) {
-                    toast.error(
-                      error instanceof Error ? error.message : "결제창을 열지 못했습니다.",
-                    );
-                    setPaymentBusy(null);
-                  }
-                }}
-              >
-                {paymentBusy === "pro_plus" ? "결제창 여는 중…" : "PRO+ 결제"}
-              </Button>
-                </div>
-                <p className="text-center text-xs text-muted-foreground">
-                  결제 완료 후 30일 동안 이용할 수 있습니다.
-                </p>
-              </>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <PlansDialog open={plansOpen} onOpenChange={setPlansOpen} userId={account.id} />
     </div>
   );
 }
