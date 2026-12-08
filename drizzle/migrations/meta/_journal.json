@@ -386,6 +386,13 @@
       "when": 1796726060324,
       "tag": "0054_allow_paid_company_logo_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796726396135,
+      "tag": "0055_align_dividend_holdings_and_verify_paid_rules",
+      "breakpoints": true
     }
   ]
 }
