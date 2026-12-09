@@ -1,6 +1,7 @@
 # SISC Mock Exchange Roadmap
 
-- [ ] Paid versions: existing PayApp 30-day passes, safe confirmation/cancellation, automatic offline Pro 5% / Pro+ 10% daily dividends, Pro x2/x3 and Pro+ x5/x10/inverse positions with zero-value liquidation, Pro+ company access, and focused signed-in checks. Payments remain off until the administrator enables them.
+- [x] Paid versions: existing PayApp 30-day passes, verified confirmation/cancellation, offline Pro 5% / Pro+ 10% daily dividends at Korea midnight, Pro x2/x3 and Pro+ x5/x10/inverse positions with permanent zero-value liquidation, Pro+ company access and position-aware rankings. 51 focused tests passed; transactional database checks passed with all credits rolled back; signed-in x10/inverse open/close/reload, company founding, free-user denials and mobile plans verified. Temporary fixtures removed.
+- [ ] Live payment acceptance: publish the updated app before enabling payments in the administrator panel, then confirm a real PayApp purchase. No real charge was made; payments remain disabled.
 
 - [x] Public spectator first screen: signed-out visitors and crawlers get the server-rendered market, chart, order book, news, indices and stock info; order forms are replaced by a login button. Verified signed-out in the browser; signed-in trading not re-checked.
 
@@ -81,7 +82,7 @@
 - [x] Priority: added administrator AI count control (10–100) and cash reset/recovery ($50,000 initial, $5,000, $10,000), preserving shares; rule tests passed
 - [x] Verify AI controls end-to-end as administrator: population and bulk reset succeeded; individual reset/off/on verified through UI.
 - [ ] Phase 3: space industry (globe, rockets 70% success, satellites earning per minute incl. offline time)
-- [ ] Phase 4: Pro (₩3,000/mo: 5% daily dividend, x2/x3 leverage) and Pro+ (₩15,000/mo: 10% dividend, x5/x10, inverse ETF, liquidation) — needs real payments
+- [x] Phase 4 features: Pro (₩3,000 / 30 days: 5% daily dividend, x2/x3 leverage) and Pro+ (₩15,000 / 30 days: 10% dividend, x5/x10, inverse, liquidation); existing PayApp integration retained. Live activation remains separate above.
 
 - [x] AI 되돌림 기준을 한 봉이 아닌 여러 봉(최근 24시간 시간봉 종가 중앙값)으로
 - [x] 악재 뉴스가 5일간 매번 -5%씩 누적되던 DWIMS 2-5 연속 하락 수정
