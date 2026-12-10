@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAdminAccess } from "@/hooks/use-admin-access";
+import { useTechnicalAdminAccess } from "@/hooks/use-technical-admin-access";
 import { getAdminPanelData, setPaymentAvailability } from "@/lib/admin.functions";
 import { AdminAccounts } from "./AdminAccounts";
 import { AdminCompanies } from "./AdminCompanies";
@@ -28,7 +29,7 @@ import type { MarketSort } from "@/lib/market-rules";
 import { marketLabel } from "@/lib/market-rules";
 import { AiChartControls } from "./AiChartControls";
 import { AssetReports } from "./AssetReports";
-import { Crown, Globe2, Search as SearchIcon } from "lucide-react";
+import { Crown, Globe2, Search as SearchIcon, Settings } from "lucide-react";
 import { useSpectator, type SpectatorCandle } from '@/lib/spectator';
 import { readSpectatorMarket } from '@/lib/spectator.functions';
 import { getPaymentAvailability } from "@/lib/payapp.functions";
@@ -77,6 +78,7 @@ export function TradeApp({
   const guest = spectator !== null;
   const publicRead = useServerFn(readSpectatorMarket);
   const isAdmin = useAdminAccess(account.id);
+  const isTechnicalAdmin = useTechnicalAdminAccess(account.id);
   const premium = usePremiumStatus(account.id, !guest);
   const activePlan = premium.data?.plan ?? "free";
   const hasProPlus = isAdmin || activePlan === "pro_plus";
@@ -88,6 +90,7 @@ export function TradeApp({
   const [tab, setTab] = useState<"chart" | "book" | "news" | "info" | "admin">("chart");
   const [range, setRange] = useState<"3h" | "1d">("3h");
   const [plansOpen, setPlansOpen] = useState(false);
+  const [technicalSettingsOpen, setTechnicalSettingsOpen] = useState(false);
   useEffect(() => {
     if (!guest && new URLSearchParams(window.location.search).get('payment') === 'return') setPlansOpen(true);
   }, [guest]);
@@ -269,6 +272,12 @@ export function TradeApp({
               {t("search")}
             </Link>
           </Button>
+          {isTechnicalAdmin && (
+            <Button variant="ghost" size="sm" onClick={() => setTechnicalSettingsOpen(true)}>
+              <Settings aria-hidden="true" />
+              기술 설정
+            </Button>
+          )}
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
           {guest ? <Button size="sm" onClick={onLogin}>로그인해서 거래하기</Button> : <>
@@ -599,6 +608,14 @@ export function TradeApp({
       )}
 
       <PlansDialog open={plansOpen} onOpenChange={setPlansOpen} userId={account.id} />
+      <Dialog open={technicalSettingsOpen} onOpenChange={setTechnicalSettingsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>기술 설정</DialogTitle>
+          </DialogHeader>
+          <div className="min-h-48" />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
