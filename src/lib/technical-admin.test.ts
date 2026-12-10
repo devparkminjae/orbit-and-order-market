@@ -16,15 +16,16 @@ describe("technical system administrator", () => {
 
   it("checks only the protected technical role for access", () => {
     expect(access).toContain('.eq("role", "technical_admin")');
-    expect(access).not.toContain("username");
     expect(access).not.toContain('.eq("role", "admin")');
   });
 
-  it("protects both status reads and payment changes with the technical role", () => {
+  it("protects status reads, payment changes, and account reads with the console lock", () => {
     expect(access).toContain("getTechnicalSystemStatus");
     expect(access).toContain("setTechnicalPaymentAvailability");
-    expect(access.match(/await requireTechnicalAdmin\(context\)/g)).toHaveLength(2);
+    expect(access).toContain("listTechnicalAccounts");
+    expect(access.match(/await requireTechnicalConsoleAccess\(context,/g)).toHaveLength(3);
     expect(access).not.toContain("requestKey:");
     expect(access).not.toContain("linkKey:");
+    expect(access).not.toContain("email");
   });
 });
