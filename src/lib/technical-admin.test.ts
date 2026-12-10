@@ -55,6 +55,8 @@ describe("technical system administrator", () => {
     expect(controlsMigration).toContain("ADD COLUMN blocked_until timestamptz");
     expect(controlsMigration).toContain("CREATE TABLE public.technical_admin_audit_log");
     expect(controlsMigration).toContain("REVOKE ALL ON TABLE public.technical_admin_audit_log");
+    expect(access).not.toContain("차단 기간은 최대 10년입니다.");
+    expect(access).not.toContain("10 * 365 * 24 * 60 * 60");
     for (const action of [
       "set_cash",
       "set_holding",

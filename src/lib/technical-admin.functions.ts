@@ -353,7 +353,6 @@ export const blockTechnicalAccount = createServerFn({ method: "POST" })
     const blockedUntil = new Date(data.blockedUntil);
     const durationSeconds = Math.ceil((blockedUntil.getTime() - now) / 1000);
     if (durationSeconds < 300) throw new Error("차단 종료 시각은 지금부터 5분 이후여야 합니다.");
-    if (durationSeconds > 10 * 365 * 24 * 60 * 60) throw new Error("차단 기간은 최대 10년입니다.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: authError } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
