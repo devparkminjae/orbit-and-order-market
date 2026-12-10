@@ -243,7 +243,7 @@ export function TradeApp({
     refreshAccount();
   }
 
-  if (!stock && view !== "technical") return <main className="p-10"><h1 className="text-2xl font-bold">SISC</h1><p className="py-6 text-muted-foreground">{t("empty")}</p>{guest && <Button onClick={onLogin}>로그인해서 거래하기</Button>}</main>;
+  if (!stock && view !== "technical") return <main className="p-10"><h1 className="text-2xl font-bold">SISC</h1><p className="py-6 text-muted-foreground">{t("empty")}</p>{guest && <Button onClick={onLogin}>시작하기</Button>}</main>;
 
   return (
     <div className="min-h-dvh pb-16">
@@ -282,7 +282,7 @@ export function TradeApp({
           )}
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-          {guest ? <Button size="sm" onClick={onLogin}>로그인해서 거래하기</Button> : <>
+          {guest ? <Button size="sm" onClick={onLogin}>시작하기</Button> : <>
           <span className="num min-w-0 truncate text-sm text-muted-foreground">
             <span className="hidden sm:inline">{t("cash")} </span>
             <b className="text-foreground">{money(account.cash)}</b>
@@ -522,7 +522,7 @@ export function TradeApp({
 
             <aside className="min-w-0 border-b lg:row-span-2 lg:border-b-0">
               <div className="space-y-px bg-border lg:sticky lg:top-4">
-                {guest ? <div className="bg-background px-6 py-10 lg:px-8"><Button size="lg" className="w-full" onClick={onLogin}>로그인해서 거래하기</Button></div> : <><OrderForm
+                {guest ? <div className="bg-background px-6 py-10 lg:px-8"><Button size="lg" className="w-full" onClick={onLogin}>시작하기</Button></div> : <><OrderForm
                   side="buy"
                   stock={stock}
                   money={money}

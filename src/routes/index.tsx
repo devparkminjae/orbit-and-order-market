@@ -134,7 +134,7 @@ function Index() {
 
   if (!session) return <LangContext.Provider value="ko"><SpectatorContext.Provider value={snapshot.data}>
     <TradeApp account={spectatorAccount} refreshAccount={() => {}} view={search.view ?? 'trade'} marketSort={search.sort ?? 'value'} selectedStock={search.stock} onLogin={() => setLoginOpen(true)} />
-    <Dialog open={loginOpen} onOpenChange={setLoginOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>로그인해서 거래하기</DialogTitle></DialogHeader><LoginScreen compact /></DialogContent></Dialog>
+    <Dialog open={loginOpen} onOpenChange={setLoginOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>시작하기</DialogTitle></DialogHeader><LoginScreen compact /></DialogContent></Dialog>
   </SpectatorContext.Provider></LangContext.Provider>;
   if (!account && accountQuery.isError) return <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
     <h1 className="text-2xl font-bold">SISC</h1>
