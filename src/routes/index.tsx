@@ -90,6 +90,17 @@ function Index() {
     // Detect for every player, not only administrators opening company tools.
     void detectPlayerCountry().catch(() => undefined);
   }, [uid, detectPlayerCountry]);
+  useEffect(() => {
+    if (!uid) return;
+    const recordVisit = () => {
+      void supabase.rpc("record_account_visit").then(({ error }) => {
+        if (error) console.warn("최근 접속일을 기록하지 못했습니다.");
+      });
+    };
+    recordVisit();
+    const timer = window.setInterval(recordVisit, 15 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [uid]);
   const accountQuery = useQuery({
     queryKey: ['playerAccount', uid],
     enabled: !!uid,

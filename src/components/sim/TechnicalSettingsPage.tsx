@@ -319,7 +319,7 @@ function TechnicalAccounts({
         <p className="mt-8 border-y py-6 text-muted-foreground">조건에 맞는 사용자가 없습니다.</p>
       ) : (
         <div className="mt-8 overflow-x-auto border-y">
-          <table className="w-full min-w-[1180px] border-collapse text-left">
+          <table className="w-full min-w-[1360px] border-collapse text-left">
             <thead className="border-b bg-muted/40 text-sm">
               <tr>
                 <th className="px-4 py-3 font-semibold">사용자</th>
@@ -328,6 +328,7 @@ function TechnicalAccounts({
                 <th className="px-4 py-3 text-right font-semibold">잔액</th>
                 <th className="px-4 py-3 font-semibold">국가</th>
                 <th className="px-4 py-3 font-semibold">상태</th>
+                <th className="px-4 py-3 font-semibold">최근 접속</th>
                 <th className="px-4 py-3 font-semibold">생성일</th>
                 <th className="px-4 py-3 text-right font-semibold">관리</th>
               </tr>
@@ -356,6 +357,11 @@ function TechnicalAccounts({
                     ) : (
                       "정상"
                     )}
+                  </td>
+                  <td className="px-4 py-4 whitespace-nowrap">
+                    {account.last_seen_at
+                      ? new Date(account.last_seen_at).toLocaleString("ko-KR")
+                      : "기록 없음"}
                   </td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     {new Date(account.created_at).toLocaleDateString("ko-KR")}

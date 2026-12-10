@@ -200,7 +200,7 @@ export const listTechnicalAccounts = createServerFn({ method: "POST" })
     let query = supabaseAdmin
       .from("accounts")
       .select(
-        "id, username, cash, currency, country, plan, plan_expires_at, created_at, blocked_until, blocked_reason",
+        "id, username, cash, currency, country, plan, plan_expires_at, created_at, blocked_until, blocked_reason, last_seen_at",
         {
           count: "exact",
         },

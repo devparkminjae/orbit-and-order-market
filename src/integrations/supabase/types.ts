@@ -27,6 +27,7 @@ export type Database = {
           is_admin: boolean
           is_bot: boolean
           language: string | null
+          last_seen_at: string | null
           plan: string
           plan_expires_at: string | null
           username: string
@@ -44,6 +45,7 @@ export type Database = {
           is_admin?: boolean
           is_bot?: boolean
           language?: string | null
+          last_seen_at?: string | null
           plan?: string
           plan_expires_at?: string | null
           username: string
@@ -60,6 +62,7 @@ export type Database = {
           is_admin?: boolean
           is_bot?: boolean
           language?: string | null
+          last_seen_at?: string | null
           plan?: string
           plan_expires_at?: string | null
           username?: string
@@ -1149,6 +1152,10 @@ export type Database = {
         Returns: string
       }
       purchase_probability: { Args: { p_markup: number }; Returns: number }
+      record_account_visit: {
+        Args: Record<PropertyKey, never>
+        Returns: string | null
+      }
       save_market_treemap: {
         Args: { p_id?: string; p_name: string; p_stocks: string[] }
         Returns: string
