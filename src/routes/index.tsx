@@ -27,11 +27,14 @@ export const Route = createFileRoute("/")({
   validateSearch: (
     search: Record<string, unknown>,
   ): {
-    view?: "trade" | "market";
+    view?: "trade" | "market" | "technical";
     sort?: "value" | "volume" | "rising" | "market";
     stock?: string | undefined;
   } => ({
-    view: search["view"] === "market" ? "market" : "trade",
+    view:
+      search["view"] === "market" || search["view"] === "technical"
+        ? search["view"]
+        : "trade",
     sort:
       search["sort"] === "volume" || search["sort"] === "rising" || search["sort"] === "market"
         ? search["sort"]

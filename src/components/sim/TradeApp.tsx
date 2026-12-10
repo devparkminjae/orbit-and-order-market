@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LANGS, useT, type Lang } from "@/lib/i18n";
 import { CURRENCIES, fmtMoney, fmtNum, type Currency } from "@/lib/money";
 import { CandleChart, buildCandles } from "./CandleChart";
@@ -36,6 +35,7 @@ import { getPaymentAvailability } from "@/lib/payapp.functions";
 import { usePremiumStatus } from "@/hooks/use-premium-status";
 import { PlansDialog } from "./PlansDialog";
 import { DividendHistory, LeveragePanel } from "./PremiumTrading";
+import { TechnicalSettingsPage } from "./TechnicalSettingsPage";
 
 export type Account = {
   id: string;
@@ -68,7 +68,7 @@ export function TradeApp({
 }: {
   account: Account;
   refreshAccount: () => void;
-  view: "trade" | "market";
+  view: "trade" | "market" | "technical";
   marketSort: MarketSort;
   selectedStock?: string | undefined;
   onLogin?: () => void;
@@ -78,7 +78,8 @@ export function TradeApp({
   const guest = spectator !== null;
   const publicRead = useServerFn(readSpectatorMarket);
   const isAdmin = useAdminAccess(account.id);
-  const isTechnicalAdmin = useTechnicalAdminAccess(account.id);
+  const technicalAdmin = useTechnicalAdminAccess(account.id);
+  const isTechnicalAdmin = technicalAdmin.allowed;
   const premium = usePremiumStatus(account.id, !guest);
   const activePlan = premium.data?.plan ?? "free";
   const hasProPlus = isAdmin || activePlan === "pro_plus";
@@ -90,7 +91,6 @@ export function TradeApp({
   const [tab, setTab] = useState<"chart" | "book" | "news" | "info" | "admin">("chart");
   const [range, setRange] = useState<"3h" | "1d">("3h");
   const [plansOpen, setPlansOpen] = useState(false);
-  const [technicalSettingsOpen, setTechnicalSettingsOpen] = useState(false);
   useEffect(() => {
     if (!guest && new URLSearchParams(window.location.search).get('payment') === 'return') setPlansOpen(true);
   }, [guest]);
@@ -243,7 +243,7 @@ export function TradeApp({
     refreshAccount();
   }
 
-  if (!stock) return <main className="p-10"><h1 className="text-2xl font-bold">SISC</h1><p className="py-6 text-muted-foreground">{t("empty")}</p>{guest && <Button onClick={onLogin}>로그인해서 거래하기</Button>}</main>;
+  if (!stock && view !== "technical") return <main className="p-10"><h1 className="text-2xl font-bold">SISC</h1><p className="py-6 text-muted-foreground">{t("empty")}</p>{guest && <Button onClick={onLogin}>로그인해서 거래하기</Button>}</main>;
 
   return (
     <div className="min-h-dvh pb-16">
@@ -273,9 +273,11 @@ export function TradeApp({
             </Link>
           </Button>
           {isTechnicalAdmin && (
-            <Button variant="ghost" size="sm" onClick={() => setTechnicalSettingsOpen(true)}>
-              <Settings aria-hidden="true" />
-              기술 설정
+            <Button asChild variant={view === "technical" ? "default" : "ghost"} size="sm">
+              <Link to="/" search={{ view: "technical", sort: marketSort }}>
+                <Settings aria-hidden="true" />
+                기술 설정
+              </Link>
             </Button>
           )}
         </nav>
@@ -299,6 +301,18 @@ export function TradeApp({
           </>}
         </div>
       </header>
+      {view === "technical" ? (
+        technicalAdmin.isPending ? (
+          <main className="px-5 py-16 sm:px-8 lg:px-10"><p className="text-muted-foreground">권한 확인 중…</p></main>
+        ) : isTechnicalAdmin ? (
+          <TechnicalSettingsPage />
+        ) : (
+          <main className="px-5 py-16 sm:px-8 lg:px-10">
+            <h1 className="text-2xl font-bold">접근할 수 없습니다</h1>
+            <p className="mt-4 text-muted-foreground">기술 관리자 계정으로 로그인해 주세요.</p>
+          </main>
+        )
+      ) : <>
       <div className="flex items-center gap-2 overflow-x-auto border-b bg-background px-5 py-4 text-xs [scrollbar-width:none] sm:px-8 lg:px-10 [&::-webkit-scrollbar]:hidden">
         {!guest && <WealthRankings currency={cur} userId={account.id} cash={account.cash} administrator={isAdmin} onDone={refreshAccount} />}
         <MarketIndices stocks={stockRows} currency={cur} admin={isAdmin} />
@@ -606,16 +620,9 @@ export function TradeApp({
           </div>
         </>
       )}
+      </>}
 
       <PlansDialog open={plansOpen} onOpenChange={setPlansOpen} userId={account.id} />
-      <Dialog open={technicalSettingsOpen} onOpenChange={setTechnicalSettingsOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>기술 설정</DialogTitle>
-          </DialogHeader>
-          <div className="min-h-48" />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

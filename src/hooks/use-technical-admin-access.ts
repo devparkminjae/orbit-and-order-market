@@ -33,5 +33,8 @@ export function useTechnicalAdminAccess(userId: string) {
     refetchOnMount: "always",
     refetchOnWindowFocus: "always",
   });
-  return !access.isError && access.data === true;
+  return {
+    allowed: !access.isError && access.data === true,
+    isPending: !!userId && access.isPending,
+  };
 }

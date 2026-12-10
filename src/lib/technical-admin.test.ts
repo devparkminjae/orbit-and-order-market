@@ -19,4 +19,12 @@ describe("technical system administrator", () => {
     expect(access).not.toContain("username");
     expect(access).not.toContain('.eq("role", "admin")');
   });
+
+  it("protects both status reads and payment changes with the technical role", () => {
+    expect(access).toContain("getTechnicalSystemStatus");
+    expect(access).toContain("setTechnicalPaymentAvailability");
+    expect(access.match(/await requireTechnicalAdmin\(context\)/g)).toHaveLength(2);
+    expect(access).not.toContain("requestKey:");
+    expect(access).not.toContain("linkKey:");
+  });
 });
