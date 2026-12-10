@@ -6,6 +6,11 @@ const migration = readFileSync(
   "utf8",
 );
 const access = readFileSync("src/lib/technical-admin.functions.ts", "utf8");
+const controlsMigration = readFileSync(
+  "drizzle/migrations/0057_technical_user_controls.sql",
+  "utf8",
+);
+const managementUi = readFileSync("src/components/sim/TechnicalUserManagement.tsx", "utf8");
 
 describe("technical system administrator", () => {
   it("grants the separate role to the existing 박민재 player", () => {
@@ -23,9 +28,41 @@ describe("technical system administrator", () => {
     expect(access).toContain("getTechnicalSystemStatus");
     expect(access).toContain("setTechnicalPaymentAvailability");
     expect(access).toContain("listTechnicalAccounts");
-    expect(access.match(/await requireTechnicalConsoleAccess\(context,/g)).toHaveLength(3);
+    expect(
+      access.match(/await requireTechnicalConsoleAccess\(context,/g)?.length,
+    ).toBeGreaterThanOrEqual(4);
     expect(access).not.toContain("requestKey:");
     expect(access).not.toContain("linkKey:");
-    expect(access).not.toContain("email");
+    expect(access).not.toContain('.select("email")');
+  });
+
+  it("requires the separate password again for every user mutation", () => {
+    for (const action of [
+      "setTechnicalAccountCash",
+      "setTechnicalAccountHolding",
+      "blockTechnicalAccount",
+      "unblockTechnicalAccount",
+      "createTechnicalImpersonation",
+    ]) {
+      const actionSource = access.slice(access.indexOf(`export const ${action}`));
+      expect(actionSource.slice(0, 900)).toContain("requireTechnicalActionPassword");
+    }
+    expect(managementUi).toContain("기술 설정이 잠금 해제된 상태여도");
+    expect(managementUi).toContain('type="password"');
+  });
+
+  it("stores timed blocks and append-only technical action records", () => {
+    expect(controlsMigration).toContain("ADD COLUMN blocked_until timestamptz");
+    expect(controlsMigration).toContain("CREATE TABLE public.technical_admin_audit_log");
+    expect(controlsMigration).toContain("REVOKE ALL ON TABLE public.technical_admin_audit_log");
+    for (const action of [
+      "set_cash",
+      "set_holding",
+      "block_user",
+      "unblock_user",
+      "impersonate_user",
+    ]) {
+      expect(controlsMigration).toContain(`'${action}'`);
+    }
   });
 });

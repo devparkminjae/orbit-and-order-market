@@ -400,6 +400,13 @@
       "when": 1796908041000,
       "tag": "0056_technical_system_administrator",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796912400000,
+      "tag": "0057_technical_user_controls",
+      "breakpoints": true
     }
   ]
 }

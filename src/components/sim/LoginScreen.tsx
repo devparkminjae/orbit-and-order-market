@@ -24,6 +24,11 @@ export function LoginScreen({ compact = false }: { compact?: boolean }) {
     const password = toAuthPassword(pw);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
+      if (/banned|ban|blocked/i.test(error.message)) {
+        setErr("차단된 계정입니다. 차단 기간이 끝난 뒤 다시 시도해 주세요.");
+        setBusy(false);
+        return;
+      }
       const { data, error: e2 } = await supabase.auth.signUp({
         email,
         password,

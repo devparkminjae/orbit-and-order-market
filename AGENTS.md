@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,9 +8,11 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+
 - Economic market uses URL state and read-only aggregate RPCs. Treemap base rows are creator-scoped; authenticated shared_market_treemaps exposes only id/name/stock_ids, and only admin-validated RPCs save names/constituents. Never expose raw trades or modify AI.
 - Load AdSense once after hydration so automatic ad DOM insertion cannot invalidate server-rendered React markup.
 - Chart indicators use existing candle read RPCs with nine preceding candles to warm up the exact ten-candle SMA from the visible range's start, including composite indices; traded quantities drive volume and no orders or prices are mutated.
@@ -29,6 +32,7 @@
 - Company economic actions are atomic authenticated PostgreSQL RPCs, with owner row locks and inventory conservation, so clients cannot forge production, sale outcomes or share issuance.
 - Authorization uses protected public.user_roles; signup metadata and client account flags never grant roles. Administrator UI uses authenticated server role checks bound to the session user, and panel data is independently reauthorized on the server before delivery; database mutation checks remain mandatory because browser markup can always be edited locally.
 - Account management rechecks the session user's administrator role before privileged listing or password resets, excludes bots, and uses the player login password encoding without returning credentials, so local UI changes cannot expose or alter accounts.
+- Technical user controls require the protected technical role, a live console token, and the separate technical password again for every mutation or impersonation. Cash, holdings, timed bans, and impersonations are server-side only and append an audit record; never return login passwords.
 - Company logo storage reads are owner-scoped; authenticated server signing checks a caller-visible stock reference before privileged signing of another owner's photo, preserving shared logos without exposing unpublished uploads.
 - stock_info requires authentication and returns owner wealth only to that owner; shared nickname wealth rankings remain separate by design.
 - Country is persisted from the server-observed cf-ipcountry header only; unknown locations fall back to the global market rather than guessing from language.

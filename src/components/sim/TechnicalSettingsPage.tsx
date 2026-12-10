@@ -8,6 +8,7 @@ import {
   CircleAlert,
   KeyRound,
   LockKeyhole,
+  Settings2,
   RefreshCw,
   Search,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import {
   setTechnicalPaymentAvailability,
   unlockTechnicalConsole,
 } from "@/lib/technical-admin.functions";
+import { TechnicalUserManagement } from "@/components/sim/TechnicalUserManagement";
 
 type ConsoleAccess = { accessToken: string; expiresAt: string };
 
@@ -259,6 +261,7 @@ function TechnicalAccounts({
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [page, setPage] = useState(0);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const accounts = useQuery({
     queryKey: ["technicalAccounts", filter, page],
     queryFn: () => loadAccounts({ data: { accessToken, search: filter, page } }),
@@ -270,6 +273,8 @@ function TechnicalAccounts({
   }, [accounts.error, onAccessExpired]);
 
   const totalPages = Math.max(1, Math.ceil((accounts.data?.total ?? 0) / 25));
+  const selectedAccount =
+    accounts.data?.accounts.find((account) => account.id === selectedUserId) ?? null;
   return (
     <section className="border-b py-10 lg:py-14">
       <div className="flex flex-wrap items-end justify-between gap-6">
@@ -314,7 +319,7 @@ function TechnicalAccounts({
         <p className="mt-8 border-y py-6 text-muted-foreground">조건에 맞는 사용자가 없습니다.</p>
       ) : (
         <div className="mt-8 overflow-x-auto border-y">
-          <table className="w-full min-w-[920px] border-collapse text-left">
+          <table className="w-full min-w-[1180px] border-collapse text-left">
             <thead className="border-b bg-muted/40 text-sm">
               <tr>
                 <th className="px-4 py-3 font-semibold">사용자</th>
@@ -322,7 +327,9 @@ function TechnicalAccounts({
                 <th className="px-4 py-3 font-semibold">요금제</th>
                 <th className="px-4 py-3 text-right font-semibold">잔액</th>
                 <th className="px-4 py-3 font-semibold">국가</th>
+                <th className="px-4 py-3 font-semibold">상태</th>
                 <th className="px-4 py-3 font-semibold">생성일</th>
+                <th className="px-4 py-3 text-right font-semibold">관리</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -340,8 +347,29 @@ function TechnicalAccounts({
                     {Number(account.cash).toLocaleString("ko-KR")} {account.currency}
                   </td>
                   <td className="px-4 py-4">{account.country ?? "—"}</td>
+                  <td className="px-4 py-4">
+                    {account.blocked_until &&
+                    new Date(account.blocked_until).getTime() > Date.now() ? (
+                      <span className="font-semibold text-destructive">
+                        {new Date(account.blocked_until).toLocaleString("ko-KR")}까지 차단
+                      </span>
+                    ) : (
+                      "정상"
+                    )}
+                  </td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     {new Date(account.created_at).toLocaleDateString("ko-KR")}
+                  </td>
+                  <td className="px-4 py-4 text-right">
+                    <Button
+                      type="button"
+                      variant={selectedUserId === account.id ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedUserId(account.id)}
+                    >
+                      <Settings2 aria-hidden="true" />
+                      관리
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -379,6 +407,16 @@ function TechnicalAccounts({
           </div>
         </div>
       )}
+
+      {selectedAccount && (
+        <TechnicalUserManagement
+          accessToken={accessToken}
+          account={selectedAccount}
+          onClose={() => setSelectedUserId(null)}
+          onChanged={() => void accounts.refetch()}
+          onAccessExpired={onAccessExpired}
+        />
+      )}
     </section>
   );
 }
@@ -400,7 +438,7 @@ function StatusRow({
   readyText,
 }: {
   label: string;
-  ready?: boolean;
+  ready: boolean | undefined;
   readyText: string;
 }) {
   const known = typeof ready === "boolean";

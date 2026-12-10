@@ -72,6 +72,7 @@ function Index() {
   const t = useT();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [blockedNotice, setBlockedNotice] = useState<{ until: string; reason: string | null } | null>(null);
   const initialSnapshot = Route.useLoaderData();
   // The router carries the server snapshot to the browser, so both render identical market data.
   const snapshot = useQuery({ ...spectatorOptions(search.stock), initialData: initialSnapshot, enabled: session === null, refetchInterval: 10000 });
@@ -96,14 +97,29 @@ function Index() {
     queryFn: async () => {
       if (!uid) throw new Error('account_missing');
       const result = await supabase.from('accounts')
-        .select('id, username, cash, language, currency, country, plan, plan_expires_at')
+        .select('id, username, cash, language, currency, country, plan, plan_expires_at, blocked_until, blocked_reason')
         .eq('id', uid).abortSignal(AbortSignal.timeout(15000)).maybeSingle();
       const data = requirePlayerAccount(result);
-      return { ...data, cash: Number(data.cash) } as Account;
+      return { ...data, cash: Number(data.cash) } as Account & { blocked_until: string | null; blocked_reason: string | null };
     },
   });
   const account = accountQuery.data;
   const refreshAccount = useCallback(() => { void accountQuery.refetch(); }, [accountQuery.refetch]);
+
+  useEffect(() => {
+    if (!account?.blocked_until || new Date(account.blocked_until).getTime() <= Date.now()) return;
+    setBlockedNotice({ until: account.blocked_until, reason: account.blocked_reason });
+    void supabase.auth.signOut({ scope: 'local' }).finally(() => setSession(null));
+  }, [account?.blocked_until, account?.blocked_reason]);
+
+  if (blockedNotice) return <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-6 py-16">
+    <h1 className="text-3xl font-bold tracking-[-0.03em]">로그인이 차단되었습니다</h1>
+    <p className="mt-5 text-base leading-7 text-muted-foreground">
+      {new Date(blockedNotice.until).toLocaleString('ko-KR')}까지 이 계정으로 로그인할 수 없습니다.
+    </p>
+    {blockedNotice.reason && <p className="mt-3 border-y py-4 font-medium">사유: {blockedNotice.reason}</p>}
+    <Button className="mt-8 w-fit" type="button" onClick={() => setBlockedNotice(null)}>시장 관전으로 돌아가기</Button>
+  </main>;
 
   if (!session) return <LangContext.Provider value="ko"><SpectatorContext.Provider value={snapshot.data}>
     <TradeApp account={spectatorAccount} refreshAccount={() => {}} view={search.view ?? 'trade'} marketSort={search.sort ?? 'value'} selectedStock={search.stock} onLogin={() => setLoginOpen(true)} />

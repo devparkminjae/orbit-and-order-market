@@ -16,6 +16,8 @@ export type Database = {
     Tables: {
       accounts: {
         Row: {
+          blocked_reason: string | null
+          blocked_until: string | null
           bot_active: boolean
           cash: number
           country: string | null
@@ -31,6 +33,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          blocked_reason?: string | null
+          blocked_until?: string | null
           bot_active?: boolean
           cash?: number
           country?: string | null
@@ -45,6 +49,8 @@ export type Database = {
           username: string
         }
         Update: {
+          blocked_reason?: string | null
+          blocked_until?: string | null
           bot_active?: boolean
           cash?: number
           country?: string | null
@@ -820,6 +826,49 @@ export type Database = {
             columns: ["stock_id"]
             isOneToOne: false
             referencedRelation: "stocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_admin_audit_log: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: number
+          target_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: number
+          target_user_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: number
+          target_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_admin_audit_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technical_admin_audit_log_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
         ]
