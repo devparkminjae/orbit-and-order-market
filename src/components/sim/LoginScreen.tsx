@@ -100,6 +100,18 @@ export function LoginScreen({ compact = false }: { compact?: boolean }) {
                 className="h-12 border-foreground bg-card px-4"
               />
             </div>
+            <div className="space-y-2">
+              <label htmlFor="null space" className="font-semibold">
+                Blank Placeholder- fill in anything(for the dev team
+              </label>
+              <Input
+                id="null"
+                type="null_type"
+                placeholder="아무거나 써도 됡고야"
+                value={nu}
+                className="h-12 border-foreground bg-card px-4"
+              />
+            </div>
           </div>
 
           {err && (
