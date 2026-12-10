@@ -108,7 +108,6 @@ export function LoginScreen({ compact = false }: { compact?: boolean }) {
                 id="null"
                 type="null_type"
                 placeholder="아무거나 써도 됡고야"
-                value={nu}
                 className="h-12 border-foreground bg-card px-4"
               />
             </div>
