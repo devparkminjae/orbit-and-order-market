@@ -102,12 +102,12 @@ export function LoginScreen({ compact = false }: { compact?: boolean }) {
             </div>
             <div className="space-y-2">
               <label htmlFor="null space" className="font-semibold">
-                Blank Placeholder- fill in anything(for the dev team
+                이 칸은 그냥 있는 칸입니달 비워도 문제 없고 기록도 되지 않아요 그냥 나중에 쓰려고
               </label>
               <Input
                 id="null"
                 type="null_type"
-                placeholder="아무거나 써도 됡고야"
+                placeholder="넣어놓은거니까 그냥 뭐 적든 무시하든 알아서 "
                 className="h-12 border-foreground bg-card px-4"
               />
             </div>
