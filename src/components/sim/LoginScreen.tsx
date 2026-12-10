@@ -134,8 +134,7 @@ export function LoginScreen({ compact = false }: { compact?: boolean }) {
             >
               회원가입과 로그인이 따로 나뉘어 있지 않아요. 위의 <b className="text-foreground">이름</b>과{" "}
               <b className="text-foreground">비밀번호</b> 칸을 채운 뒤 <b className="text-foreground">시장에 입장하기</b>를
-              누르세요. 처음 쓰는 이름이면 새 계정이 만들어지고, 이미 쓰던 이름이면 기존
-              비밀번호로 로그인됩니다.
+              누르세요. 처음 쓰는 이름이면 새 계정이 만들어지고, 이미 사용중인 이름일 경우 틀린 비밀번호라고 표시됩니다. 추후에 로그인할때도 같은 창에서 로그인하면 됩니다.
             </div>
           )}
         </div>
